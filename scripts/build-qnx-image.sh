@@ -37,7 +37,7 @@ case "${QNX_TARGET:-}:${QNX_HOST:-}" in
 esac
 
 echo "==> cross-compiling EchoDock for $QNX_TARGET_NAME"
-make -C "$ROOT" qnx QNX_TARGET="$QNX_TARGET_NAME"
+make -C "$ROOT" qnx QNX_COMPILER_TARGET="$QNX_TARGET_NAME"
 
 VM="$(mkdir -p "$VM" && cd "$VM" && pwd)"
 KEY="$VM/echodock_qnx_key"

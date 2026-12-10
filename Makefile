@@ -20,8 +20,11 @@ CORE_SRC := src/core/eg_control.c src/core/eg_image.c src/core/eg_ml.c \
             src/core/eg_plant.c src/core/eg_planner.c src/core/eg_safety.c \
             src/core/eg_stats.c
 
-QNX_TARGET ?= gcc_ntoaarch64le
-QNX_CFLAGS := -V$(QNX_TARGET) -std=gnu11 -O2 -g $(WARN) -Iinclude
+# Note: QNX_TARGET is already used by qnxsdp-env.sh for the target root path.
+# Do not reuse it for the qcc compiler target; that silently produces
+# "-V/Users/.../target/qnx".
+QNX_COMPILER_TARGET ?= gcc_ntoaarch64le
+QNX_CFLAGS := -V$(QNX_COMPILER_TARGET) -std=gnu11 -O2 -g $(WARN) -Iinclude
 QNX_LDLIBS ?= -lm
 QNX_PROGS  := probe_drv force_ctrl safety_sup scan_planner telemetry echodockctl
 CORE_HDR   := $(wildcard include/*.h) $(wildcard src/core/*.h)
