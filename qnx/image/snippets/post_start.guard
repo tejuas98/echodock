@@ -1,0 +1,7 @@
+# EchoDock: start the target supervisor after the data partition is mounted.
+# The binaries and scripts live in the read-only system partition; only logs
+# and operator marker files use /data.
+mkdir -p /data/echodock/log
+if [ -x /system/echodock/startup.sh ]; then
+    /bin/sh /system/echodock/startup.sh >>/data/echodock/log/startup.out 2>&1 &
+fi

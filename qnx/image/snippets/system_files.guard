@@ -1,0 +1,4 @@
+# EchoDock: OpenSSH 10 splits authentication into sshd-auth.  mkqnximage's
+# default file list does not include it, and sshd refuses every login without
+# this helper.  The source path resolves inside $QNX_TARGET.
+[uid=0 gid=0 perms=0755] usr/libexec/sshd-auth=usr/libexec/sshd-auth

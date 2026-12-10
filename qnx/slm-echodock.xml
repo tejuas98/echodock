@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Optional SLM configuration for EchoDock.
+
+  The default startup.sh path is used for the demo because it also creates
+  APS partitions.  This file is for running the same components under QNX's
+  System Launch and Monitor, which restarts a process that exits.
+
+  Start it with:  slm /data/echodock/slm-echodock.xml
+-->
+<SLM:system>
+    <SLM:component name="probe_drv">
+        <SLM:command>/system/echodock/bin/probe_drv</SLM:command>
+        <SLM:repair>restart</SLM:repair>
+        <SLM:stdout iomode="a">/data/echodock/log/probe_drv.out</SLM:stdout>
+        <SLM:stderr iomode="a">/data/echodock/log/probe_drv.err</SLM:stderr>
+    </SLM:component>
+
+    <SLM:component name="safety_sup">
+        <SLM:depend>probe_drv</SLM:depend>
+        <SLM:command>/system/echodock/bin/safety_sup</SLM:command>
+        <SLM:repair>restart</SLM:repair>
+        <SLM:stdout iomode="a">/data/echodock/log/safety_sup.out</SLM:stdout>
+        <SLM:stderr iomode="a">/data/echodock/log/safety_sup.err</SLM:stderr>
+    </SLM:component>
+
+    <SLM:component name="force_ctrl">
+        <SLM:depend>probe_drv</SLM:depend>
+        <SLM:command>/system/echodock/bin/force_ctrl</SLM:command>
+        <SLM:repair>restart</SLM:repair>
+        <SLM:stdout iomode="a">/data/echodock/log/force_ctrl.out</SLM:stdout>
+        <SLM:stderr iomode="a">/data/echodock/log/force_ctrl.err</SLM:stderr>
+    </SLM:component>
+
+    <SLM:component name="scan_planner">
+        <SLM:depend>probe_drv</SLM:depend>
+        <SLM:command>/system/echodock/bin/scan_planner</SLM:command>
+        <SLM:repair>restart</SLM:repair>
+        <SLM:stdout iomode="a">/data/echodock/log/scan_planner.out</SLM:stdout>
+        <SLM:stderr iomode="a">/data/echodock/log/scan_planner.err</SLM:stderr>
+    </SLM:component>
+
+    <SLM:component name="telemetry">
+        <SLM:depend>probe_drv</SLM:depend>
+        <SLM:command>/system/echodock/bin/telemetry</SLM:command>
+        <SLM:repair>restart</SLM:repair>
+        <SLM:stdout iomode="a">/data/echodock/log/telemetry.csv</SLM:stdout>
+        <SLM:stderr iomode="a">/data/echodock/log/telemetry.err</SLM:stderr>
+    </SLM:component>
+</SLM:system>

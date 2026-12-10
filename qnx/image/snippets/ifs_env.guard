@@ -1,0 +1,4 @@
+# EchoDock: QNX's OpenSSH 10 expects its authentication helper at
+# /usr/libexec/sshd-auth.  The root /usr/libexec path is a symlink to the
+# system partition, where system_files.guard installs the helper.
+procmgr_symlink /system/usr/libexec /usr/libexec

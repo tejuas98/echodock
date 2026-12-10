@@ -1,0 +1,28 @@
+# Build output
+build/
+*.o
+*.a
+*.so
+
+# Editor / OS
+.DS_Store
+*.swp
+*~
+
+# Local QNX images, toolchains and keys - never commit these
+qnx-vm/
+*.vmdk
+*.img
+*.ifs
+echodock_qnx_key*
+id_ed25519*
+
+# Generated evidence from a local run
+evidence/qnx/
+evidence/*.csv
+!evidence/host-normal.csv
+!evidence/host-scan.csv
+
+# Python / docs caches
+__pycache__/
+*.pyc

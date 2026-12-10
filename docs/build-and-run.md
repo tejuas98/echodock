@@ -1,0 +1,345 @@
+# Build and run EchoDock
+
+This guide assumes no previous QNX experience. The host simulator needs only a
+C compiler; the QNX target needs the QNX SDP 8.0, QEMU and a Linux host (native,
+VM or container).
+
+## 1. Host simulator (macOS or Linux)
+
+Requirements: `cc`, `make`, `pthreads`, `libm`.
+
+```sh
+git clone <repository-url> echodock
+cd echodock
+make host
+make test
+./build/host/eg_host --seconds 6 --scenario all
+```
+
+Expected test result:
+
+```text
+host tests: 2556 passed, 0 failed
+test_ipc: PASS
+```
+
+Expected scenario summary (numbers vary slightly with the host):
+
+```text
+normal       force mean  6.02 N  rms err  0.67 N  max  7.20 N
+ctrl-crash   ...  detect    6.0 ms  release   80.0 ms
+safety-crash ...  detect   10.0 ms  release   81.0 ms  fault watchdog
+stale-sensor ...  detect    6.0 ms  release   81.0 ms
+overforce    ...  detect   82.0 ms  release  102.0 ms
+scan         ...  x  10.96 mm q 1.00 locked
+```
+
+Useful options:
+
+```text
+--seconds N                 simulated seconds per scenario (default 6)
+--scenario NAME             normal | ctrl-crash | safety-crash |
+                            stale-sensor | overforce | scan | all
+--csv PATH                  per-tick CSV for a single scenario
+--quiet                     summary only
+```
+
+## 2. QNX SDP 8.0
+
+EchoDock targets **QNX SDP 8.0** and uses the free non-commercial QNX
+Everywhere license. The SDP is not redistributed in this repository; download
+it from QNX after creating a myQNX account and accepting the license.
+
+The QNX host tools run on Linux and Windows, not macOS. On Apple silicon the
+easiest route is [qMora](https://github.com/crjstobal/qmora), which installs a
+Linux container, the SDP and a first QEMU target. A plain Ubuntu VM or Docker
+container also works.
+
+### Option A: qMora (macOS, Apple silicon)
+
+Follow the qMora README, sign in with the myQNX account that owns the QNX
+Everywhere entitlement, and let it install the SDP and QEMU. Then enter its
+Linux environment and source the SDP:
+
+```sh
+source ~/qnx800/qnxsdp-env.sh
+qcc --version
+```
+
+### Option B: Ubuntu VM or container
+
+Install the SDP 8.0 package from QNX, then:
+
+```sh
+source ~/qnx800/qnxsdp-env.sh
+which qcc mkqnximage
+```
+
+`QNX_TARGET` must contain `qnx800`; the image script refuses older SDPs.
+
+### QEMU
+
+On Debian/Ubuntu:
+
+```sh
+sudo apt-get install qemu-system-arm qemu-system-x86
+```
+
+On macOS (if you run QEMU outside qMora):
+
+```sh
+brew install qemu
+```
+
+## 3. Cross-compile
+
+From the repository root, in the environment where `qcc` is available:
+
+```sh
+make qnx
+```
+
+This builds six binaries into `build/qnx/`:
+
+```text
+probe_drv  force_ctrl  safety_sup  scan_planner  telemetry  echodockctl
+```
+
+The optional HAM guardian:
+
+```sh
+make qnx-ham
+```
+
+Notes:
+
+- `QNX_TARGET=gcc_ntoaarch64le` is the default; use
+  `QNX_TARGET=gcc_ntox86_64` for x86_64.
+- The portable core is compiled into every target binary; there is no shared
+  library to deploy.
+- `-lm` is linked for `exp()`, `pow()` and friends.
+
+## 4. Build the bootable image
+
+```sh
+scripts/build-qnx-image.sh
+# or: scripts/build-qnx-image.sh /path/to/vm
+# or: ECHODOCK_QNX_ARCH=x86_64 scripts/build-qnx-image.sh
+```
+
+The script:
+
+1. cross-compiles the target binaries;
+2. creates an SSH key at `$VM/echodock_qnx_key` if needed;
+3. stages binaries, scripts and snippets in a path without spaces;
+4. calls `mkqnximage` with `--extra-dirs`, `--ip=dhcp`, `--sshd-pregen=yes`,
+   `--noprompt`, `--force`, `--clean` and `--build`;
+5. verifies `output/ifs.bin` and `output/disk-qemu` (or `disk-qemu.vmdk`).
+
+The image layout:
+
+```text
+/system/echodock/bin/        target binaries
+/system/echodock/startup.sh  boot-time supervisor
+/system/echodock/stop.sh
+/system/echodock/ham-demo.sh
+/system/echodock/slm-echodock.xml
+/data/echodock/log/          runtime logs and telemetry
+```
+
+The system partition is read-only; logs and the `DISARM` / `AUTODEMO` marker
+files live on the data partition.
+
+### Why `--extra-dirs` and `.guard`?
+
+`mkqnximage` looks for `local/snippets/*.custom` first. If you provide a custom
+snippet with the same name in an extra directory, the local placeholder wins.
+Snippets in an extra directory must therefore use a different suffix; EchoDock
+uses `.guard`. The script passes the staged directory with `--extra-dirs`.
+
+## 5. Boot
+
+```sh
+scripts/run-qnx-qemu.sh aarch64le "$HOME/qnx/echodock-vm"
+```
+
+The launcher uses:
+
+- `qemu-system-aarch64 -machine virt,gic-version=2 -cpu cortex-a57 -smp 2 -m 1G`
+  with TCG on Apple silicon;
+- `-drive file=output/disk-qemu.vmdk,format=vmdk` (or raw if the image has no
+  VMDK);
+- user-mode networking with `hostfwd=tcp:127.0.0.1:2222-:22`;
+- the serial console on the current terminal.
+
+On x86_64 with `/dev/kvm`, it uses KVM and `-cpu host`.
+
+### SSH
+
+```sh
+ssh -i ~/qnx/echodock-vm/echodock_qnx_key -p 2222 \
+    -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null \
+    root@127.0.0.1
+```
+
+The key is the one generated by the image script. If you rebuild the image, the
+host key is pre-generated, so SSH does not warn about a changed host key.
+
+### Serial console
+
+The target prints boot messages to the terminal. After startup, look for:
+
+```text
+EchoDock: APS partitions 40/20/25/15 created
+EchoDock: armed
+EchoDock startup complete
+```
+
+If APS is not available:
+
+```text
+EchoDock: APS unavailable, using FIFO priorities
+```
+
+The demo still runs; only the CPU budgeting differs.
+
+## 6. Operate and capture evidence
+
+On the target:
+
+```sh
+/system/echodock/bin/echodockctl status
+/system/echodock/bin/echodockctl scenario all
+```
+
+From the host, with the VM running:
+
+```sh
+scripts/qnx-evidence.sh
+```
+
+Evidence is written to `evidence/qnx/`:
+
+```text
+uname.txt  pidin.txt  pidin-threads.txt  aps.txt
+status-initial.txt  scenario-normal.txt  scenario-all.txt
+status-final.txt  telemetry.csv  startup.log  *.err  sloginfo.txt
+```
+
+## 7. Startup and service management
+
+### Default: `startup.sh`
+
+`qnx/image/snippets/post_start.guard` runs `/system/echodock/startup.sh` at the
+end of boot. The script:
+
+1. removes a stale shared-memory object and kills old processes;
+2. creates APS partitions (or falls back to FIFO);
+3. starts driver, supervisor, controller, planner and telemetry;
+4. waits for `/dev/echodock/probe`;
+5. arms the cell unless `/data/echodock/DISARM` exists;
+6. optionally runs `echodockctl scenario all` if `/data/echodock/AUTODEMO`
+   exists.
+
+### Optional: SLM
+
+The same binaries can run under QNX's System Launch and Monitor:
+
+```sh
+slm /system/echodock/slm-echodock.xml
+```
+
+SLM restarts a process that exits. A restarted supervisor comes up disarmed,
+so a restart cannot silently re-enable motion.
+
+### Optional: HAM
+
+```sh
+/system/echodock/ham-demo.sh
+```
+
+HAM restarts a process after death. HAM monitors death, not a frozen process;
+the driver's permit watchdog covers `SIGSTOP`. See
+[docs/architecture.md](architecture.md).
+
+## 8. Troubleshooting
+
+### `qcc: command not found`
+
+Source the SDP environment in the same shell:
+
+```sh
+source ~/qnx800/qnxsdp-env.sh
+```
+
+### `This project targets QNX SDP 8.0 (qnx800)`
+
+The environment points at QNX 7.x. Source the 8.0 environment, or unset an old
+`QNX_TARGET` before sourcing.
+
+### `mkqnximage failed`
+
+Read `$VM/mkqnximage.log`. Common causes:
+
+- the VM directory is not empty and `--force` was removed;
+- the SDP does not include the `qemu` target type;
+- a path contains spaces (the script stages in `/tmp` to avoid this);
+- `--ssh-ident` points at a missing key.
+
+### SSH says `sshd-auth does not exist or is not executable`
+
+The SDP's default image template omits the OpenSSH 10 helper. EchoDock's
+`system_files.guard` installs it at `/system/usr/libexec/sshd-auth` with mode
+0755, and `ifs_env.guard` links `/usr/libexec` to `/system/usr/libexec`. Verify
+inside the VM:
+
+```sh
+ls -l /usr/libexec/sshd-auth
+```
+
+If the SDP already includes the helper, remove the duplicate line from the
+generated `system_files.guard`; the build script re-adds it only once.
+
+### QEMU exits immediately or the guest hangs before `Startup complete`
+
+- Use `aarch64le` with TCG; HVF is not reliable for QNX's `virt` startup.
+- Try `-machine virt-7.2` if your QEMU no longer accepts the default `virt`
+  alias with GICv2.
+- Increase RAM to 2G for the QEMU guest if the image needs more room.
+- Check that the disk format matches the file: `.vmdk` -> `format=vmdk`,
+  `disk-qemu` -> `format=raw`.
+
+### `open /dev/echodock/probe: No such file or directory`
+
+The driver did not attach. Check:
+
+```sh
+cat /data/echodock/log/probe_drv.err
+cat /data/echodock/log/startup.log
+pidin | grep probe_drv
+```
+
+Typical causes: the binary is missing from `/system/echodock/bin`, the shared
+memory object is stale, or the process lacks permission to create
+`/dev/echodock`.
+
+### The cell trips immediately after arming
+
+Check the safety log and status:
+
+```sh
+cat /data/echodock/log/safety_sup.err
+/system/echodock/bin/echodockctl status
+```
+
+The supervisor trips if the controller heartbeat is not advancing, the state
+timestamp is stale, or the force is out of range. On a heavily loaded emulator,
+the 5-10 ms windows can be tight; reduce host load before recording evidence.
+
+## 9. License and redistribution
+
+EchoDock source is MIT-licensed. The QNX SDP, QNX runtime libraries, QEMU and
+the generated image contain third-party components under their own licenses.
+Do not commit the SDP, the generated image, SSH private keys or QNX binaries to
+the public repository. The QNX Everywhere license is non-commercial; check its
+terms before any commercial use.
