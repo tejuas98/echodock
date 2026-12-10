@@ -137,7 +137,7 @@ Python (offline model training only), macOS/Linux host simulator.
 
 ## Links
 
-- Repository: **[public GitHub URL]**
+- Repository: **https://github.com/tejuas98/echodock**
 - Demo video: **[public YouTube URL]**
 - License: MIT
 - QNX version and target: **QNX SDP 8.0, aarch64le in QEMU** (x86_64 also
