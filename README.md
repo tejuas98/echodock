@@ -13,6 +13,17 @@ allowed. If the controller crashes, freezes or starts lying, the probe retracts.
 > Research prototype only. Not a medical device, not clinically validated, and
 > not for diagnostic use.
 
+[![EchoDock status on the QNX 8.0 target](docs/thumbnail.png)](docs/EchoDock-demo.mp4)
+
+**[Watch the 1:43 live demo →](docs/EchoDock-demo.mp4)** ·
+[Project page](https://tejuas98.github.io/echodock/) ·
+[Target evidence](evidence/qnx/) ·
+[Architecture](docs/architecture.md)
+
+![QNX 8.0](https://img.shields.io/badge/QNX-8.0-4cc9f0)
+![host tests](https://img.shields.io/badge/host_tests-2556_passed-7ee787)
+![license](https://img.shields.io/badge/license-MIT-f4b942)
+
 ## Why
 
 Hand-held ultrasound is operator-dependent: probe pressure, tremor and fatigue
@@ -60,6 +71,10 @@ See [docs/demo.md](docs/demo.md) for the shot list, timestamps, recording
 notes and upload metadata.
 
 ## Architecture
+
+![EchoDock architecture: five QNX processes, seqlocks on the 1 kHz path, a PI mutex on the 5 Hz plan, an independent permit heartbeat and a retract latch](docs/architecture.svg)
+
+*Rendered diagram. Text version below.*
 
 ```text
                     slow path (5 Hz)                     fast path (1 kHz)

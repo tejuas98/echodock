@@ -1,0 +1,178 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="780" viewBox="0 0 1200 780" role="img" aria-labelledby="title desc">
+  <title id="title">EchoDock QNX 8.0 architecture</title>
+  <desc id="desc">Five QNX processes: an operator console, a 5 Hz scan planner with an ML veto, a 1 kHz force controller, an independent 1 kHz safety supervisor, and a resource-manager driver connected to a simulated plant. Seqlocks carry the fast path, a priority-inheritance mutex carries the slow plan, and a permit heartbeat gates motion.</desc>
+  <defs>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#16202b" stroke-width="1"/>
+    </pattern>
+    <marker id="arrow-cyan" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#4cc9f0"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#7ee787"/>
+    </marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#f4b942"/>
+    </marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#ff6b6b"/>
+    </marker>
+    <marker id="arrow-dim" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#6b7a8c"/>
+    </marker>
+    <style>
+      .bg { fill: #080d13; }
+      .box { fill: #0e1620; stroke-width: 1.5; rx: 12; }
+      .box-cyan { stroke: #2d7f9e; }
+      .box-green { stroke: #3d9960; }
+      .box-amber { stroke: #a87d27; }
+      .box-gray { stroke: #3a4655; }
+      .h { fill: #eef4f8; font-family: "Helvetica Neue", Arial, sans-serif; font-weight: 700; }
+      .s { fill: #8fa3b8; font-family: "Helvetica Neue", Arial, sans-serif; font-size: 14px; }
+      .m { fill: #c6d4e2; font-family: "SFMono-Regular", Menlo, Consolas, monospace; font-size: 13px; }
+      .lbl { fill: #8fa3b8; font-family: "SFMono-Regular", Menlo, Consolas, monospace; font-size: 12px; }
+      .tag { font-family: "SFMono-Regular", Menlo, Consolas, monospace; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; }
+    </style>
+  </defs>
+
+  <rect class="bg" width="1200" height="780"/>
+  <rect width="1200" height="780" fill="url(#grid)" opacity="0.55"/>
+
+  <text x="56" y="58" class="h" font-size="34">EchoDock architecture</text>
+  <text x="56" y="86" class="s" font-size="15">QNX 8.0 · aarch64le · five processes · the fast path never waits for the slow path</text>
+
+  <g transform="translate(842,40)">
+    <rect x="0" y="0" width="302" height="52" rx="8" fill="#0b121a" stroke="#24313f"/>
+    <circle cx="20" cy="18" r="5" fill="#4cc9f0"/>
+    <text x="34" y="23" class="lbl" fill="#c6d4e2">1 kHz control</text>
+    <circle cx="150" cy="18" r="5" fill="#7ee787"/>
+    <text x="164" y="23" class="lbl" fill="#c6d4e2">safety</text>
+    <circle cx="20" cy="38" r="5" fill="#f4b942"/>
+    <text x="34" y="43" class="lbl" fill="#c6d4e2">5 Hz planner</text>
+    <circle cx="150" cy="38" r="5" fill="#ff6b6b"/>
+    <text x="164" y="43" class="lbl" fill="#c6d4e2">retract</text>
+  </g>
+
+  <!-- safety supervisor -->
+  <g>
+    <rect class="box box-green" x="56" y="140" width="286" height="180"/>
+    <rect x="56" y="140" width="286" height="32" rx="12" fill="#12251b"/>
+    <text x="74" y="162" class="h" font-size="17">safety_sup</text>
+    <text x="246" y="162" class="tag" fill="#7ee787">FIFO 55</text>
+    <text x="74" y="196" class="m">1 kHz · own timer</text>
+    <text x="74" y="220" class="m">over-force · stale sensor</text>
+    <text x="74" y="244" class="m">force-rate · lost contact</text>
+    <text x="74" y="268" class="m">workspace · watchdog</text>
+    <text x="74" y="298" class="lbl" fill="#7ee787">independent process, own state copy</text>
+  </g>
+
+  <!-- force controller -->
+  <g>
+    <rect class="box box-cyan" x="408" y="140" width="292" height="180"/>
+    <rect x="408" y="140" width="292" height="32" rx="12" fill="#10222b"/>
+    <text x="426" y="162" class="h" font-size="17">force_ctrl</text>
+    <text x="620" y="162" class="tag" fill="#4cc9f0">FIFO 50</text>
+    <text x="426" y="196" class="m">1 kHz · timer pulses</text>
+    <text x="426" y="220" class="m">bounded PI force loop</text>
+    <text x="426" y="244" class="m">lateral search + lock</text>
+    <text x="426" y="268" class="m">6 N target · 0.67 N RMS</text>
+    <text x="426" y="296" class="lbl">seqlock command out, state in</text>
+  </g>
+
+  <!-- probe driver -->
+  <g>
+    <rect class="box box-gray" x="766" y="140" width="378" height="180"/>
+    <rect x="766" y="140" width="378" height="32" rx="12" fill="#161d26"/>
+    <text x="784" y="162" class="h" font-size="17">probe_drv</text>
+    <text x="1074" y="162" class="tag" fill="#c6d4e2">FIFO 60</text>
+    <text x="784" y="196" class="m">QNX resource manager</text>
+    <text x="784" y="220" class="m">/dev/echodock/probe</text>
+    <text x="784" y="244" class="m">1 kHz plant + actuator</text>
+    <text x="784" y="268" class="m">permit &amp; command watchdogs</text>
+    <text x="784" y="296" class="lbl" fill="#7ee787">0 driver overruns on the captured run</text>
+  </g>
+
+  <!-- operator -->
+  <g>
+    <rect class="box box-gray" x="56" y="400" width="286" height="150"/>
+    <rect x="56" y="400" width="286" height="32" rx="12" fill="#161d26"/>
+    <text x="74" y="422" class="h" font-size="17">echodockctl</text>
+    <text x="246" y="422" class="tag" fill="#c6d4e2">operator</text>
+    <text x="74" y="456" class="m">devctl client</text>
+    <text x="74" y="480" class="m">status · arm · reset</text>
+    <text x="74" y="504" class="m">scenario fault injection</text>
+    <text x="74" y="532" class="lbl">explicit re-arm only · never self-clears</text>
+  </g>
+
+  <!-- planner -->
+  <g>
+    <rect class="box box-amber" x="408" y="400" width="292" height="190"/>
+    <rect x="408" y="400" width="292" height="32" rx="12" fill="#241f10"/>
+    <text x="426" y="422" class="h" font-size="17">scan_planner</text>
+    <text x="620" y="422" class="tag" fill="#f4b942">FIFO 20</text>
+    <text x="426" y="456" class="m">5 Hz · slow path</text>
+    <text x="426" y="480" class="m">synthetic B-mode frame</text>
+    <text x="426" y="504" class="m">vessel template match</text>
+    <text x="426" y="528" class="m">8-feature ML confidence</text>
+    <text x="426" y="556" class="lbl">ML can veto a weak detection</text>
+    <text x="426" y="576" class="lbl">it cannot command force or bypass safety</text>
+  </g>
+
+  <!-- plant -->
+  <g>
+    <rect class="box box-gray" x="766" y="400" width="378" height="150"/>
+    <rect x="766" y="400" width="378" height="32" rx="12" fill="#161d26"/>
+    <text x="784" y="422" class="h" font-size="17">plant / actuator</text>
+    <text x="1064" y="422" class="tag" fill="#c6d4e2">HAL</text>
+    <text x="784" y="456" class="m">contact force sensor</text>
+    <text x="784" y="480" class="m">Z axis + lateral X stage</text>
+    <text x="784" y="504" class="m">synthetic tissue phantom</text>
+    <text x="784" y="532" class="lbl">swap the HAL for a real probe holder</text>
+  </g>
+
+  <!-- telemetry -->
+  <g>
+    <rect class="box box-gray" x="56" y="620" width="286" height="100"/>
+    <rect x="56" y="620" width="286" height="32" rx="12" fill="#161d26"/>
+    <text x="74" y="642" class="h" font-size="17">telemetry</text>
+    <text x="246" y="642" class="tag" fill="#c6d4e2">10 Hz</text>
+    <text x="74" y="676" class="m">CSV + status line</text>
+    <text x="74" y="700" class="lbl">reads the shared-memory snapshot</text>
+  </g>
+
+  <!-- permit heartbeat: route above the top row -->
+  <path d="M 199 140 L 199 118 L 955 118 L 955 140" stroke="#7ee787" stroke-width="2" stroke-dasharray="7 5" fill="none" marker-end="url(#arrow-green)"/>
+  <rect x="414" y="100" width="238" height="22" rx="6" fill="#0b121a" stroke="#25402f"/>
+  <text x="424" y="116" class="lbl" fill="#7ee787">permit heartbeat · 1 kHz</text>
+
+  <!-- retract latch: route through the row gap -->
+  <path d="M 199 320 L 199 384 L 955 384 L 955 320" stroke="#ff6b6b" stroke-width="1.8" stroke-dasharray="5 5" fill="none" marker-end="url(#arrow-red)"/>
+  <rect x="596" y="360" width="250" height="22" rx="6" fill="#0b121a" stroke="#452426"/>
+  <text x="606" y="376" class="lbl" fill="#ff6b6b">retract latch · no self-clear</text>
+
+  <!-- cmd and state seqlocks -->
+  <path d="M 700 190 L 766 190" stroke="#4cc9f0" stroke-width="2" marker-end="url(#arrow-cyan)"/>
+  <text x="706" y="182" class="lbl">cmd</text>
+  <text x="706" y="208" class="lbl">seqlock</text>
+  <path d="M 766 270 L 700 270" stroke="#6b7a8c" stroke-width="1.6" marker-end="url(#arrow-dim)"/>
+  <text x="706" y="262" class="lbl">state</text>
+
+  <!-- planner to force controller -->
+  <path d="M 554 400 L 554 320" stroke="#f4b942" stroke-width="2" marker-end="url(#arrow-amber)"/>
+  <text x="430" y="352" class="lbl" fill="#f4b942">plan · PI mutex</text>
+
+  <!-- plant to planner -->
+  <path d="M 766 480 L 700 480" stroke="#6b7a8c" stroke-width="1.6" marker-end="url(#arrow-dim)"/>
+  <text x="706" y="470" class="lbl">B-mode</text>
+  <text x="706" y="496" class="lbl">frame</text>
+
+  <!-- driver to plant -->
+  <path d="M 955 320 L 955 400" stroke="#6b7a8c" stroke-width="1.8" marker-end="url(#arrow-dim)"/>
+  <path d="M 925 400 L 925 320" stroke="#6b7a8c" stroke-width="1.8" marker-end="url(#arrow-dim)"/>
+  <rect x="838" y="350" width="104" height="22" rx="6" fill="#0b121a" stroke="#2a3542"/>
+  <text x="848" y="366" class="lbl">sensor / drive</text>
+
+  <!-- footer -->
+  <text x="56" y="750" class="lbl" fill="#5f6f80">All five processes run on QNX 8.0 aarch64le in QEMU. Host tests exercise the same portable C11 core.</text>
+  <text x="944" y="750" class="lbl" fill="#5f6f80">github.com/tejuas98/echodock</text>
+</svg>
