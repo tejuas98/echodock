@@ -14,6 +14,8 @@ The implementation is deliberately split into a portable C11 core and a thin
 QNX 8.0 integration layer. The same core runs in the host simulator and on the
 target, so a host test exercises the code that QNX executes.
 
+![EchoDock architecture](architecture.svg)
+
 ## 2. Process and priority layout
 
 | Process | SCHED_FIFO priority | Period | Role |
