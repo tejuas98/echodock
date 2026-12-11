@@ -7,6 +7,7 @@ the SSH session while `scripts/demo-video.sh` drives the real processes.
 
 **Video:** **[YouTube link — pending upload]**
 **Mirror:** [docs/EchoDock-demo.mp4](EchoDock-demo.mp4)
+**Project page:** https://tejuas98.github.io/echodock/
 
 - Length: 1:43 (103 s), under the 3:00 limit
 - Format: 1280x720, 30 fps, H.264, mono AAC
@@ -113,7 +114,10 @@ Chapters:
 1:31 Close
 
 Source, build steps and evidence: https://github.com/tejuas98/echodock
+Project page: https://tejuas98.github.io/echodock/
 QNX 8.0 · aarch64le · QEMU · MIT license
+
+#QNX #Robotics #Medical #Ultrasound #Embedded
 
 Research prototype only. Not a medical device, not clinically validated, and not for diagnostic use.
 ```
