@@ -8,6 +8,7 @@ the SSH session while `scripts/demo-video.sh` drives the real processes.
 **Video:** **[YouTube link — pending upload]**
 **Mirror:** [docs/EchoDock-demo.mp4](EchoDock-demo.mp4)
 **Project page:** https://tejuas98.github.io/echodock/
+**Captions:** [docs/EchoDock-demo.srt](EchoDock-demo.srt)
 
 - Length: 1:43 (103 s), under the 3:00 limit
 - Format: 1280x720, 30 fps, H.264, mono AAC
@@ -123,4 +124,6 @@ Research prototype only. Not a medical device, not clinically validated, and not
 ```
 
 **Settings:** Public, not made for kids, Science & Technology, English.
+**Subtitles:** Upload `docs/EchoDock-demo.srt` as English (the captions match the
+narration and the on-screen sections).
 **Tags:** `QNX, QNX 8.0, robotic ultrasound, medical robotics, real-time, embedded safety, QEMU, hackathon`
