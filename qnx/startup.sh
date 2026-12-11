@@ -2,12 +2,12 @@
 # EchoDock target startup.
 #
 # Runs from /system/echodock/startup.sh after the QNX image has mounted the
-# system and data partitions.  It creates four Adaptive Partitioning (APS)
-# partitions when the scheduler supports them, starts the six processes, then
-# arms the cell.
+# system and data partitions.  It starts the five processes at fixed FIFO
+# priorities, then arms the cell.
 #
-# If APS is unavailable the same binaries start with fixed FIFO priorities, so
-# the demo also runs on a stock QNX image.
+# If the optional APS utility is present, it also creates four Adaptive
+# Partitioning budgets; the free QNX Everywhere image does not ship it, so the
+# normal path here is fixed-priority scheduling.
 #
 #   /system/echodock  read-only binaries, scripts and SLM config
 #   /data/echodock    writable logs and operator marker files
@@ -17,6 +17,12 @@ BIN=$BASE/bin
 STATE=/data/echodock
 LOG=$STATE/log
 mkdir -p "$LOG"
+
+# Truncate per-boot logs: /data survives reboots, and mixed logs make target
+# evidence ambiguous.
+: > "$LOG/startup.log"
+rm -f "$LOG"/*.err "$LOG"/*.out "$LOG"/echodockctl.log \
+      "$LOG"/scenario-all.log "$LOG"/telemetry.csv 2>/dev/null
 
 echo "EchoDock startup $(date)" >> "$LOG/startup.log"
 rm -f /dev/shmem/echodock_shm 2>/dev/null
@@ -52,15 +58,15 @@ start() {
     if [ "$APS" = 1 ]; then
         # APS sets the CPU budget, not the thread priority: keep -p as well.
         if ! on -d -X aps="$part" -p "${prio}f" "$BIN/$name" "$@" \
-                >>"$LOG/$name.out" 2>>"$LOG/$name.err"; then
+                >"$LOG/$name.out" 2>"$LOG/$name.err"; then
             echo "APS launch failed for $name; falling back to FIFO" \
                 >> "$LOG/startup.log"
             on -d -p "${prio}f" "$BIN/$name" "$@" \
-                >>"$LOG/$name.out" 2>>"$LOG/$name.err"
+                >"$LOG/$name.out" 2>"$LOG/$name.err"
         fi
     else
         on -d -p "${prio}f" "$BIN/$name" "$@" \
-            >>"$LOG/$name.out" 2>>"$LOG/$name.err"
+            >"$LOG/$name.out" 2>"$LOG/$name.err"
     fi
     echo "started $name" >> "$LOG/startup.log"
     sleep 1
@@ -85,7 +91,7 @@ done
 if [ -e "$STATE/DISARM" ]; then
     echo "EchoDock: DISARM file present, not arming" >> "$LOG/startup.log"
 else
-    "$BIN/echodockctl" arm >> "$LOG/echodockctl.log" 2>&1
+    "$BIN/echodockctl" arm > "$LOG/echodockctl.log" 2>&1
     echo "EchoDock: armed" >> "$LOG/startup.log"
 fi
 

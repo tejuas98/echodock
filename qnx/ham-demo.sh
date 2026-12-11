@@ -10,8 +10,11 @@ BIN=$BASE/bin
 LOG=/data/echodock/log
 mkdir -p "$LOG"
 
+HAM="$BIN/ham"
+[ -x "$HAM" ] || HAM=ham
+
 if ! pidin | grep -q "ham"; then
-    ham >> "$LOG/ham.out" 2>> "$LOG/ham.err" &
+    "$HAM" >> "$LOG/ham.out" 2>> "$LOG/ham.err" &
     sleep 1
 fi
 

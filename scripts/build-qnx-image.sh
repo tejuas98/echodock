@@ -63,6 +63,13 @@ done
 if [ -x "$ROOT/build/qnx/ham_guard" ]; then
     install -m 0755 "$ROOT/build/qnx/ham_guard" "$STAGE/image/echodock/bin/ham_guard"
 fi
+# The HAM daemon is part of the free QNX Everywhere image and is useful for
+# the optional process-restart demo.  Ship it with EchoDock so ham-demo.sh
+# works without relying on PATH.
+HAM_BIN="$QNX_TARGET/$ARCH/usr/sbin/ham"
+if [ -x "$HAM_BIN" ]; then
+    install -m 0755 "$HAM_BIN" "$STAGE/image/echodock/bin/ham"
+fi
 for f in startup.sh stop.sh ham-demo.sh; do
     install -m 0755 "$ROOT/qnx/$f" "$STAGE/image/echodock/$f"
 done
@@ -77,6 +84,9 @@ cp "$ROOT/qnx/image/snippets/"*.guard "$STAGE/snippets/"
     done
     if [ -x "$STAGE/image/echodock/bin/ham_guard" ]; then
         echo "[uid=0 gid=0 dperms=0755 perms=0755] echodock/bin/ham_guard=$STAGE/image/echodock/bin/ham_guard"
+    fi
+    if [ -x "$STAGE/image/echodock/bin/ham" ]; then
+        echo "[uid=0 gid=0 dperms=0755 perms=0755] echodock/bin/ham=$STAGE/image/echodock/bin/ham"
     fi
     for f in startup.sh stop.sh ham-demo.sh; do
         echo "[uid=0 gid=0 dperms=0755 perms=0755] echodock/$f=$STAGE/image/echodock/$f"

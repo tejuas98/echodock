@@ -138,9 +138,20 @@ static int cmd_status(int fd) {
     printf("EchoDock status\n");
     printf("  probe       force %.3f N  z %.3f mm  x %.3f mm  coupling %.2f\n",
            st.force_n, st.z_mm, st.x_mm, st.coupling);
+    /* The driver owns the last word on motion.  If it has latched, a frozen
+     * safety snapshot (for example, a SIGSTOPped supervisor) is not the
+     * effective state and must not be reported as a live permit. */
+    int eff_state = (int)so.state;
+    eg_fault_t eff_fault = so.fault;
+    bool eff_permit = so.permit;
+    if (d.driver_fault != (uint64_t)EG_FAULT_NONE) {
+        eff_state = EG_SAFETY_RETRACT;
+        eff_fault = (eg_fault_t)d.driver_fault;
+        eff_permit = false;
+    }
     printf("  safety      %-8s fault=%-12s permit=%d\n",
-           safety_name((int)so.state), eg_fault_name(so.fault),
-           so.permit ? 1 : 0);
+           safety_name(eff_state), eg_fault_name(eff_fault),
+           eff_permit ? 1 : 0);
     printf("  scan        target %.2f mm  image q %.2f  ml %.2f  truth q %.2f"
            "  %s\n",
            plan.x_target_mm, plan.quality, plan.ml_confidence,
@@ -178,83 +189,76 @@ static void marker(const char *fmt, ...) {
     fflush(stdout);
 }
 
+/* Put the cell in a known state before a scenario: thaw any hung process,
+ * disarm, reset both the driver and the supervisor, wait for the disarmed
+ * state to propagate, then arm.  Arming without this sequence races the
+ * supervisor's reset and can latch a manual retract. */
+static int prepare_arm(int fd) {
+    int rc = 0;
+    cmd_thaw();
+    rc |= cmd_simple(fd, EG_DEVCTL_DISARM);
+    sleep(1);
+    rc |= cmd_simple(fd, EG_DEVCTL_RESET);
+    sleep(1);
+    rc |= cmd_simple(fd, EG_DEVCTL_ARM);
+    return rc;
+}
+
 static int scenario_one(int fd, const char *name) {
     int rc = 0;
     if (strcmp(name, "normal") == 0) {
         marker("scenario normal: arm and hold 6 N for 5 s");
-        rc |= cmd_simple(fd, EG_DEVCTL_RESET);
-        cmd_thaw();
-        rc |= cmd_simple(fd, EG_DEVCTL_ARM);
+        rc |= prepare_arm(fd);
         sleep(5);
-        return cmd_status(fd);
+        return rc | cmd_status(fd);
     }
     if (strcmp(name, "stale") == 0) {
         marker("scenario stale-sensor: freeze the sample timestamp at t=3 s");
-        rc |= cmd_simple(fd, EG_DEVCTL_RESET);
-        cmd_thaw();
-        rc |= cmd_simple(fd, EG_DEVCTL_ARM);
+        rc |= prepare_arm(fd);
         sleep(3);
         rc |= cmd_fault(fd, "stale");
         sleep(2);
         rc |= cmd_status(fd);
         marker("clearing stale sensor, resetting, re-arming");
         rc |= cmd_fault(fd, "clear");
-        rc |= cmd_simple(fd, EG_DEVCTL_RESET);
-        sleep(1);
-        rc |= cmd_simple(fd, EG_DEVCTL_ARM);
+        rc |= prepare_arm(fd);
         sleep(2);
         return rc | cmd_status(fd);
     }
     if (strcmp(name, "overforce") == 0) {
         marker("scenario overforce: inject +6 N sensor bias at t=3 s");
-        rc |= cmd_simple(fd, EG_DEVCTL_RESET);
-        cmd_thaw();
-        rc |= cmd_simple(fd, EG_DEVCTL_ARM);
+        rc |= prepare_arm(fd);
         sleep(3);
         rc |= cmd_fault(fd, "overforce");
         sleep(2);
         rc |= cmd_status(fd);
         marker("clearing bias, resetting, re-arming");
         rc |= cmd_fault(fd, "clear");
-        rc |= cmd_simple(fd, EG_DEVCTL_RESET);
-        sleep(1);
-        rc |= cmd_simple(fd, EG_DEVCTL_ARM);
+        rc |= prepare_arm(fd);
         sleep(2);
         return rc | cmd_status(fd);
     }
     if (strcmp(name, "ctrl-hang") == 0) {
         marker("scenario ctrl-hang: SIGSTOP force_ctrl at t=3 s");
-        rc |= cmd_simple(fd, EG_DEVCTL_RESET);
-        cmd_thaw();
-        rc |= cmd_simple(fd, EG_DEVCTL_ARM);
+        rc |= prepare_arm(fd);
         sleep(3);
         rc |= cmd_fault(fd, "ctrl-hang");
         sleep(2);
         rc |= cmd_status(fd);
         marker("resuming controller, resetting, re-arming");
-        cmd_thaw();
-        sleep(1);
-        rc |= cmd_simple(fd, EG_DEVCTL_RESET);
-        sleep(1);
-        rc |= cmd_simple(fd, EG_DEVCTL_ARM);
+        rc |= prepare_arm(fd);
         sleep(2);
         return rc | cmd_status(fd);
     }
     if (strcmp(name, "safety-hang") == 0) {
         marker("scenario safety-hang: SIGSTOP safety_sup at t=3 s");
-        rc |= cmd_simple(fd, EG_DEVCTL_RESET);
-        cmd_thaw();
-        rc |= cmd_simple(fd, EG_DEVCTL_ARM);
+        rc |= prepare_arm(fd);
         sleep(3);
         rc |= cmd_fault(fd, "safety-hang");
         sleep(2);
         rc |= cmd_status(fd);
         marker("resuming supervisor, resetting, re-arming");
-        cmd_thaw();
-        sleep(1);
-        rc |= cmd_simple(fd, EG_DEVCTL_RESET);
-        sleep(1);
-        rc |= cmd_simple(fd, EG_DEVCTL_ARM);
+        rc |= prepare_arm(fd);
         sleep(2);
         return rc | cmd_status(fd);
     }

@@ -28,6 +28,7 @@ typedef struct {
     bool cmd_seen;
     bool permit_seen;
     bool latched;
+    bool reset_wait_disarm;
     bool cmd_stale;
     uint32_t reset_seen;
     uint32_t disarm_seen;
@@ -94,8 +95,15 @@ static void driver_tick(int64_t now_ns) {
         so.fault = EG_FAULT_STALE_SENSOR;
         so.permit = false;
     }
-    if (so.permit) {
+    if (so.permit && !g.reset_wait_disarm) {
         g.permit_seen = true;
+    }
+    if (g.reset_wait_disarm && so.state == EG_SAFETY_DISARMED) {
+        /* After a reset, ignore the old permit snapshot until the supervisor
+         * has actually published the disarmed state.  Otherwise the driver
+         * can re-accept a stale permit and then latch a spurious manual
+         * retract when the supervisor's reset lands one tick later. */
+        g.reset_wait_disarm = false;
     }
 
     /* The permit heartbeat is the driver's own liveness check.  It does not
@@ -127,6 +135,7 @@ static void driver_tick(int64_t now_ns) {
         g.reset_seen = v;
         g.latched = false;
         g.permit_seen = false;
+        g.reset_wait_disarm = true;
         g.cmd_stale = false;
         atomic_store_explicit(&g.shm->diag.driver_fault, EG_FAULT_NONE,
                               memory_order_relaxed);

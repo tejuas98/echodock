@@ -30,7 +30,8 @@ aarch64le)
     command -v qemu-system-aarch64 >/dev/null || {
         echo "install QEMU: brew install qemu (or apt install qemu-system-arm)" >&2; exit 1; }
     exec qemu-system-aarch64 \
-        -machine virt,gic-version=2 -cpu cortex-a57 -smp 2 -m 1G \
+        -machine virt,gic-version=2 -cpu cortex-a57 -smp 1 -m 1G \
+        -icount shift=auto,align=off,sleep=off \
         -kernel "$IFS_BIN" \
         -drive file="$DISK",format="$DISK_FORMAT",if=none,id=drv0 \
         -device virtio-blk-device,drive=drv0 \

@@ -40,6 +40,17 @@ static void print_csv(int64_t now_ns) {
     eg_plan_read(g.shm, &plan);
     eg_diag_snapshot(g.shm, &d);
 
+    /* The driver can retract without the supervisor's cooperation.  Report
+     * the effective state, not a stale/frozen safety snapshot. */
+    int eff_state = (int)so.state;
+    eg_fault_t eff_fault = so.fault;
+    bool eff_permit = so.permit;
+    if (d.driver_fault != (uint64_t)EG_FAULT_NONE) {
+        eff_state = EG_SAFETY_RETRACT;
+        eff_fault = (eg_fault_t)d.driver_fault;
+        eff_permit = false;
+    }
+
     int64_t start = d.start_ns ? d.start_ns : now_ns;
     printf("%.1f,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f,%d,%d,%s,%d,"
            "%u,%u,%llu,%llu,%llu,%.1f,%.1f,%.1f,%llu,%llu\n",
@@ -47,7 +58,7 @@ static void print_csv(int64_t now_ns) {
            EG_FORCE_TARGET_N, st.z_mm, st.x_mm, plan.x_target_mm,
            plan.quality, plan.ml_confidence, plan.truth_quality,
            plan.locked ? 1 : 0,
-           (int)so.state, eg_fault_name(so.fault), so.permit ? 1 : 0,
+           eff_state, eg_fault_name(eff_fault), eff_permit ? 1 : 0,
            load32(&g.shm->ctrl_hb), load32(&g.shm->permit_hb),
            (unsigned long long)d.driver_ticks,
            (unsigned long long)d.ctrl_ticks,
@@ -76,16 +87,23 @@ static void print_pretty(int64_t now_ns) {
     eg_plan_read(g.shm, &plan);
     eg_diag_snapshot(g.shm, &d);
 
+    int eff_state = (int)so.state;
+    eg_fault_t eff_fault = so.fault;
+    if (d.driver_fault != (uint64_t)EG_FAULT_NONE) {
+        eff_state = EG_SAFETY_RETRACT;
+        eff_fault = (eg_fault_t)d.driver_fault;
+    }
+
     int64_t start = d.start_ns ? d.start_ns : now_ns;
-    const char *state = so.state == EG_SAFETY_OK
+    const char *state = eff_state == EG_SAFETY_OK
                             ? "OK"
-                            : (so.state == EG_SAFETY_RETRACT ? "RETRACT"
-                                                             : "DISARMED");
+                            : (eff_state == EG_SAFETY_RETRACT ? "RETRACT"
+                                                              : "DISARMED");
     printf("t=%6.2fs  F=%5.2fN (cmd %5.2f)  x=%6.2fmm  q=%.2f  ml=%.2f  "
            "safety=%-8s %-12s  jitter d/c/s=%.0f/%.0f/%.0f us  "
            "watchdog=%llu\n",
            (double)(now_ns - start) / 1e9, st.force_n, cmd.force_n, st.x_mm,
-           plan.quality, plan.ml_confidence, state, eg_fault_name(so.fault),
+           plan.quality, plan.ml_confidence, state, eg_fault_name(eff_fault),
            (double)d.driver_jitter_max_ns / 1000.0,
            (double)d.ctrl_jitter_max_ns / 1000.0,
            (double)d.safety_jitter_max_ns / 1000.0,
@@ -96,17 +114,25 @@ static void print_pretty(int64_t now_ns) {
 static void telemetry_once(int64_t now_ns) {
     eg_safety_out_t so;
     eg_state_t st;
+    eg_diag_snapshot_t d;
     if (!eg_safety_read(g.shm, &so) || !eg_state_read(g.shm, &st)) {
         return;
     }
-    if (so.fault != g.last_fault || (int)so.state != g.last_state) {
-        g.last_fault = so.fault;
-        g.last_state = (int)so.state;
+    eg_diag_snapshot(g.shm, &d);
+    int eff_state = (int)so.state;
+    eg_fault_t eff_fault = so.fault;
+    if (d.driver_fault != (uint64_t)EG_FAULT_NONE) {
+        eff_state = EG_SAFETY_RETRACT;
+        eff_fault = (eg_fault_t)d.driver_fault;
+    }
+    if (eff_fault != g.last_fault || eff_state != g.last_state) {
+        g.last_fault = eff_fault;
+        g.last_state = eff_state;
         printf("# event t=%.3f safety=%d fault=%s force=%.3f x=%.3f\n",
                (double)(now_ns - atomic_load_explicit(&g.shm->diag.start_ns,
                                                       memory_order_relaxed)) /
                    1e9,
-               (int)so.state, eg_fault_name(so.fault), st.force_n, st.x_mm);
+               eff_state, eg_fault_name(eff_fault), st.force_n, st.x_mm);
         fflush(stdout);
     }
     if (g.pretty) {

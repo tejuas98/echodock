@@ -2,9 +2,9 @@
 <!--
   Optional SLM configuration for EchoDock.
 
-  The default startup.sh path is used for the demo because it also creates
-  APS partitions.  This file is for running the same components under QNX's
-  System Launch and Monitor, which restarts a process that exits.
+  The default startup.sh path is used for the demo.  This file is for running
+  the same components under QNX's System Launch and Monitor, which restarts a
+  process that exits.
 
   Start it with:  slm /data/echodock/slm-echodock.xml
 -->

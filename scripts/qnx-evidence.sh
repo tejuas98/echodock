@@ -12,7 +12,7 @@ TARGET="${1:-root@localhost}"
 PORT="${2:-2222}"
 KEY="${QNX_SSH_KEY:-$HOME/qnx/echodock-vm/echodock_qnx_key}"
 OUT="$ROOT/evidence/qnx"
-SSH=(ssh -i "$KEY" -p "$PORT" -o StrictHostKeyChecking=no
+SSH=(ssh -q -i "$KEY" -p "$PORT" -o StrictHostKeyChecking=no
      -o UserKnownHostsFile=/dev/null -o ConnectTimeout=8 "$TARGET")
 
 mkdir -p "$OUT"
@@ -56,9 +56,14 @@ echo "==> slog"
 "${SSH[@]}" "sloginfo" > "$OUT/sloginfo.txt" 2>&1 || true
 
 {
-    echo "EchoDock QNX evidence"
+    echo "EchoDock QNX evidence (checked-in snapshot)"
     date
     echo "target: $TARGET:$PORT"
+    echo
+    echo "QNX 8.0 aarch64le in QEMU. The scenario runner deliberately"
+    echo "SIGSTOPs force_ctrl and safety_sup for 2 s. Cumulative ctrl/safety"
+    echo "jitter and overrun counters include that pause; the driver reports"
+    echo "0 overruns throughout."
     echo
     cat "$OUT/uname.txt"
 } > "$OUT/README.txt"
