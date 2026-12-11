@@ -33,6 +33,14 @@ the `echodockctl` scenario harness. The system itself never self-clears: the
 driver latch stays set until that reset, and a restarted supervisor comes up
 disarmed. This is why the narration says **only an explicit reset re-arms it**.
 
+## Stills
+
+![QNX 8.0 boot](screenshot-boot.png)
+
+![Normal 6 N hold and FIFO priorities](screenshot-status.png)
+
+![Controller SIGSTOP and retract](screenshot-fault.png)
+
 ## Honest notes for judges
 
 - **The 2 s SIGSTOP is deliberate.** The controller and supervisor are frozen
