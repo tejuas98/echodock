@@ -1,0 +1,87 @@
+### [61.539] scenario normal: arm and hold 6 N for 5 s
+EchoDock status
+  probe       force 5.776 N  z 3.776 mm  x 6.275 mm  coupling 1.00
+  safety      OK       fault=none         permit=1
+  scan        target 21.65 mm  image q 0.95  ml 0.94  truth q 0.71  searching
+  ticks       driver 31650  ctrl 29612  safety 30628  planner 143
+  jitter max  driver 53.3 us  ctrl 1356.2 us  safety 1223.8 us
+  overruns    driver 0  ctrl 2  safety 2
+  safe state  retracts 0  watchdog 0  cmd-watchdog 1
+### [68.542] scenario stale-sensor: freeze the sample timestamp at t=3 s
+echodockctl: fault=stale
+EchoDock status
+  probe       force 6.096 N  z 6.754 mm  x 17.779 mm  coupling 1.00
+  safety      RETRACT  fault=stale-sensor permit=0
+  scan        target 13.95 mm  image q 0.95  ml 0.96  truth q 0.79  LOCKED
+  ticks       driver 38687  ctrl 36649  safety 37665  planner 179
+  jitter max  driver 53.3 us  ctrl 1356.2 us  safety 1223.8 us
+  overruns    driver 0  ctrl 3  safety 3
+  safe state  retracts 1  watchdog 0  cmd-watchdog 1
+### [75.579] clearing stale sensor, resetting, re-arming
+echodockctl: fault=clear
+EchoDock status
+  probe       force 5.981 N  z 3.246 mm  x -24.758 mm  coupling 1.00
+  safety      OK       fault=none         permit=1
+  scan        target -28.00 mm  image q 0.00  ml 0.00  truth q 0.00  searching
+  ticks       driver 42690  ctrl 40652  safety 41668  planner 199
+  jitter max  driver 53.3 us  ctrl 1356.2 us  safety 1223.8 us
+  overruns    driver 0  ctrl 4  safety 4
+  safe state  retracts 1  watchdog 0  cmd-watchdog 1
+### [79.582] scenario overforce: inject +6 N sensor bias at t=3 s
+echodockctl: fault=overforce
+EchoDock status
+  probe       force 6.012 N  z -10.000 mm  x 8.361 mm  coupling 0.01
+  safety      RETRACT  fault=overforce    permit=0
+  scan        target 33.55 mm  image q 1.00  ml 0.84  truth q 0.00  LOCKED
+  ticks       driver 49694  ctrl 47656  safety 48672  planner 234
+  jitter max  driver 53.3 us  ctrl 1356.2 us  safety 1223.8 us
+  overruns    driver 0  ctrl 5  safety 5
+  safe state  retracts 2  watchdog 0  cmd-watchdog 1
+### [86.586] clearing bias, resetting, re-arming
+echodockctl: fault=clear
+EchoDock status
+  probe       force 6.447 N  z 6.289 mm  x -3.971 mm  coupling 1.00
+  safety      OK       fault=none         permit=1
+  scan        target 8.55 mm  image q 0.95  ml 0.71  truth q 0.30  searching
+  ticks       driver 53697  ctrl 51659  safety 52675  planner 254
+  jitter max  driver 53.3 us  ctrl 1356.2 us  safety 1223.8 us
+  overruns    driver 0  ctrl 6  safety 6
+  safe state  retracts 2  watchdog 0  cmd-watchdog 1
+### [90.589] scenario ctrl-hang: SIGSTOP force_ctrl at t=3 s
+echodockctl: stopped ctrl-hang (pid 516118)
+EchoDock status
+  probe       force -0.016 N  z -10.000 mm  x 16.591 mm  coupling 0.00
+  safety      RETRACT  fault=controller-lost permit=0
+  scan        target 15.00 mm  image q 0.99  ml 0.84  truth q 0.00  LOCKED
+  ticks       driver 60701  ctrl 56662  safety 59679  planner 289
+  jitter max  driver 53.3 us  ctrl 1356.2 us  safety 1223.8 us
+  overruns    driver 0  ctrl 7  safety 7
+  safe state  retracts 3  watchdog 0  cmd-watchdog 2
+### [97.593] resuming controller, resetting, re-arming
+EchoDock status
+  probe       force 6.281 N  z 7.009 mm  x -23.942 mm  coupling 1.00
+  safety      OK       fault=none         permit=1
+  scan        target -25.00 mm  image q 0.00  ml 0.00  truth q 0.00  searching
+  ticks       driver 64712  ctrl 62674  safety 63690  planner 309
+  jitter max  driver 53.3 us  ctrl 2000391.3 us  safety 1223.8 us
+  overruns    driver 0  ctrl 2014  safety 8
+  safe state  retracts 3  watchdog 0  cmd-watchdog 2
+### [101.604] scenario safety-hang: SIGSTOP safety_sup at t=3 s
+echodockctl: stopped safety-hang (pid 503828)
+EchoDock status
+  probe       force -0.033 N  z -10.000 mm  x 8.944 mm  coupling 0.00
+  safety      RETRACT  fault=watchdog     permit=0
+  scan        target 33.55 mm  image q 1.00  ml 0.89  truth q 0.00  LOCKED
+  ticks       driver 71716  ctrl 69678  safety 68693  planner 344
+  jitter max  driver 53.3 us  ctrl 2000391.3 us  safety 1223.8 us
+  overruns    driver 0  ctrl 2015  safety 9
+  safe state  retracts 4  watchdog 1  cmd-watchdog 2
+### [108.608] resuming supervisor, resetting, re-arming
+EchoDock status
+  probe       force 5.868 N  z 4.049 mm  x -27.518 mm  coupling 1.00
+  safety      OK       fault=none         permit=1
+  scan        target -28.00 mm  image q 0.00  ml 0.00  truth q 0.00  searching
+  ticks       driver 75721  ctrl 73683  safety 74699  planner 364
+  jitter max  driver 53.3 us  ctrl 2000391.3 us  safety 2000265.9 us
+  overruns    driver 0  ctrl 2017  safety 2012
+  safe state  retracts 4  watchdog 1  cmd-watchdog 2

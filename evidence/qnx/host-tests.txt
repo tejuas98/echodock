@@ -1,0 +1,4 @@
+host tests: 2556 passed, 0 failed
+build/host/test_ipc
+test_ipc: 12555334 state writes, 27569749 reads, 13027655 retries
+test_ipc: PASS

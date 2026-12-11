@@ -1,0 +1,106 @@
+     pid tid name                         prio STATE          Blocked                     
+       1   1 /proc/boot/procnto-smp-instr   0f READY                                      
+       1   2 /proc/boot/procnto-smp-instr 255i INTR                                       
+       1   3 /proc/boot/procnto-smp-instr 254i INTR                                       
+       1   4 /proc/boot/procnto-smp-instr   1f NANOSLEEP                                  
+       1   5 /proc/boot/procnto-smp-instr  10r ???                                        
+       1   6 /proc/boot/procnto-smp-instr  10r RECEIVE        1                           
+       1   7 /proc/boot/procnto-smp-instr  10r RECEIVE        1                           
+       1   8 /proc/boot/procnto-smp-instr  10r RECEIVE        1                           
+       1   9 /proc/boot/procnto-smp-instr  10r RUNNING                                    
+       1  10 /proc/boot/procnto-smp-instr  10r RECEIVE        1                           
+   16387   1 proc/boot/slogger2            10r RECEIVE        1                           
+   28676   1 proc/boot/devc-serpl011       10r RECEIVE        1                           
+   28676   2 proc/boot/devc-serpl011      254i INTR                                       
+   36870   1 proc/boot/ksh                 10r REPLY          28676                       
+   40965   1 proc/boot/fsevmgr             10r SIGWAITINFO                                
+   40965   2 proc/boot/fsevmgr             10r RECEIVE        1                           
+   40965   3 proc/boot/fsevmgr             10r RECEIVE        2                           
+   40965   4 proc/boot/fsevmgr             10r RECEIVE        1                           
+   45063   1 proc/boot/devb-virtio         10r SIGWAITINFO                                
+   45063   2 proc/boot/devb-virtio         21r RECEIVE        1                           
+   45063   3 proc/boot/devb-virtio        254i INTR                                       
+   45063   4 proc/boot/devb-virtio         21r RECEIVE        4                           
+   45063   5 proc/boot/devb-virtio         10r RECEIVE        5                           
+   45063   6 proc/boot/devb-virtio         10r RECEIVE        6                           
+   45063   7 proc/boot/devb-virtio         10r RECEIVE        3                           
+   45063   8 proc/boot/devb-virtio         10r RECEIVE        3                           
+   45063   9 proc/boot/devb-virtio         10r RECEIVE        3                           
+   45063  10 proc/boot/devb-virtio         10r RECEIVE        3                           
+   45063  11 proc/boot/devb-virtio         10r RECEIVE        3                           
+   45063  12 proc/boot/devb-virtio         10r RECEIVE        3                           
+   45063  13 proc/boot/devb-virtio         55r RECEIVE        3                           
+   45063  14 proc/boot/devb-virtio         10r RECEIVE        3                           
+  110600   1 system/bin/random             10r SIGWAITINFO                                
+  110600   2 system/bin/random             10r NANOSLEEP                                  
+  110600   3 system/bin/random             10r NANOSLEEP                                  
+  110600   4 system/bin/random             10r RECEIVE        1                           
+  110600   5 system/bin/random             10r RECEIVE        2                           
+  122889   1 system/bin/pipe               10r SIGWAITINFO                                
+  122889   2 system/bin/pipe               10r RECEIVE        1                           
+  122889   3 system/bin/pipe               10r RECEIVE        1                           
+  122889   4 system/bin/pipe               10r RECEIVE        1                           
+  135178   1 system/bin/devc-pty           10r RECEIVE        1                           
+  139275   1 system/bin/dumper             10r RECEIVE        1                           
+  139275   2 system/bin/dumper             10r RECEIVE        2                           
+  143372   1 system/bin/io-sock            21r SIGWAITINFO                                
+  143372   2 system/bin/io-sock            21r SIGWAITINFO                                
+  143372   3 system/bin/io-sock            21r SEM            2f8bb6abd8                  
+  143372   4 system/bin/io-sock            21r SEM            2f8bb6aa58                  
+  143372   5 system/bin/io-sock            21r SEM            2f8bb6a8d8                  
+  143372   6 system/bin/io-sock            21r SEM            2f8bb6a758                  
+  143372   7 system/bin/io-sock            21r SEM            2f8bb6a5d8                  
+  143372   8 system/bin/io-sock            21r SEM            2f8bb6a458                  
+  143372   9 system/bin/io-sock            21r SEM            2f8bb6a2d8                  
+  143372  10 system/bin/io-sock            21r SEM            2f8bb6a158                  
+  143372  11 system/bin/io-sock            21r RECEIVE        2                           
+  143372  12 system/bin/io-sock            21r RECEIVE        3                           
+  143372  13 system/bin/io-sock            21r RECEIVE        4                           
+  143372  14 system/bin/io-sock            21r RECEIVE        5                           
+  143372  15 system/bin/io-sock            21r SEM            2f8bb69a58                  
+  143372  16 system/bin/io-sock            21r SEM            2f8bb68d58                  
+  143372  17 system/bin/io-sock            21r CONDVAR        (0x2f8bb35a4c)              
+  143372  18 system/bin/io-sock            21r CONDVAR        (0x2f8bb352cc)              
+  143372  19 system/bin/io-sock            21r RECEIVE        6                           
+  143372  20 system/bin/io-sock            21r RECEIVE        7                           
+  143372  21 system/bin/io-sock            21r CONDVAR        (0x2f8bb3544c)              
+  143372  22 system/bin/io-sock            21r RECEIVE        8                           
+  143372  23 system/bin/io-sock            21r RECEIVE        1                           
+  143372  24 system/bin/io-sock            21r RECEIVE        1                           
+  143372  25 system/bin/io-sock            21r RECEIVE        1                           
+  143372  26 system/bin/io-sock            21r SEM            2f8c8cd8d8                  
+  143372  27 system/bin/io-sock            21r SEM            2f8c8cd758                  
+  143372  28 system/bin/io-sock            21r SEM            2f8c8cd458                  
+  143372  29 system/bin/io-sock            21r INTR                                       
+  143372  30 system/bin/io-sock            21r SEM            2f8c8ccd58                  
+  143372  31 system/bin/io-sock            21r SEM            2f8c8ccbd8                  
+  143372  32 system/bin/io-sock            21r RECEIVE        1                           
+  204816   1 system/bin/dhcpcd             10r SIGWAITINFO                                
+  225295   1 system/bin/sshd               10r SIGWAITINFO                                
+  229390   1 system/bin/qconn              10r SIGWAITINFO                                
+  229390   2 system/bin/qconn              10r RECEIVE        1                           
+  237581   1 system/bin/mqueue             10r RECEIVE        1                           
+  270355   1 system/bin/io-usb-otg         10r SIGWAITINFO                                
+  270355   2 system/bin/io-usb-otg         10r CONDVAR        (0x1cc2aa48a0)              
+  270355   3 system/bin/io-usb-otg         10r CONDVAR        (0x1cc2aa53c0)              
+  270355   4 system/bin/io-usb-otg         10r CONDVAR        (0x1cc2aa5ee0)              
+  270355   5 system/bin/io-usb-otg         21r RECEIVE        1                           
+  270355   6 system/bin/io-usb-otg         10r RECEIVE        2                           
+  270355   7 system/bin/io-usb-otg         21r RECEIVE        1                           
+  389122   1 ystem/echodock/bin/probe_drv  10f RECEIVE        2                           
+  389122   2 ystem/echodock/bin/probe_drv  60f RECEIVE        1                           
+  393233   1 (Zombie)                                                                     
+  503828   1 stem/echodock/bin/safety_sup  45f NANOSLEEP                                  
+  503828   2 stem/echodock/bin/safety_sup  55f RECEIVE        1                           
+  507925   1 (Zombie)                                                                     
+  516118   1 stem/echodock/bin/force_ctrl  40f NANOSLEEP                                  
+  516118   2 stem/echodock/bin/force_ctrl  50f RECEIVE        1                           
+  520215   1 (Zombie)                                                                     
+  528408   1 em/echodock/bin/scan_planner  20f NANOSLEEP                                  
+  532505   1 (Zombie)                                                                     
+  548890   1 ystem/echodock/bin/telemetry  10f NANOSLEEP                                  
+  552987   1 (Zombie)                                                                     
+  819228   1 system/bin/sshd-session       10r SIGWAITINFO                                
+  835602   1 system/bin/sshd-session       10r SIGWAITINFO                                
+  835613   1 bin/sh                        10r SIGSUSPEND                                 
+  839710   1 proc/boot/pidin               10r REPLY          1                           

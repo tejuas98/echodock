@@ -18,7 +18,6 @@ echodock_qnx_key*
 id_ed25519*
 
 # Generated evidence from a local run
-evidence/qnx/
 evidence/*.csv
 !evidence/host-normal.csv
 !evidence/host-scan.csv

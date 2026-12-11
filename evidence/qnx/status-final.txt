@@ -1,0 +1,8 @@
+EchoDock status
+  probe       force 5.915 N  z 4.553 mm  x -27.611 mm  coupling 1.00
+  safety      OK       fault=none         permit=1
+  scan        target -25.00 mm  image q 0.00  ml 0.00  truth q 0.00  searching
+  ticks       driver 75890  ctrl 73852  safety 74868  planner 365
+  jitter max  driver 53.3 us  ctrl 2000391.3 us  safety 2000265.9 us
+  overruns    driver 0  ctrl 2017  safety 2012
+  safe state  retracts 4  watchdog 1  cmd-watchdog 2

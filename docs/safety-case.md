@@ -75,9 +75,11 @@ simulated probe is no longer in contact. These are host-simulator numbers.
 ### QNX 8.0 target
 
 The target evidence is captured with `scripts/qnx-evidence.sh` and stored in
-`evidence/qnx/`. It includes `uname`, `pidin`, `aps show`, status before/after,
-the five scenarios, the telemetry CSV and the process logs. Target numbers are
-reported separately and are never mixed with host numbers.
+`evidence/qnx/`. It includes `uname`, `pidin`, the APS availability probe,
+status before/after, the five scenarios, the telemetry CSV and the process
+logs. Target numbers are reported separately and are never mixed with host
+numbers. The QNX Everywhere image has no `aps` utility, so `aps.txt` records
+the fallback to FIFO priorities; this is the intended free-license path.
 
 ## 6. Why the watchdog thresholds are safe
 
@@ -102,7 +104,7 @@ mechanical hazard analysis, sensor characterization and animal/cadaver testing.
 The argument depends on:
 
 - a POSIX timer and scheduler that deliver 1 kHz pulses with bounded jitter on
-  the target (QNX 8.0, FIFO priorities, APS budgets);
+  the target (QNX 8.0, fixed FIFO priorities; APS is optional);
 - a driver process that continues to run its timer, or a hardware watchdog
   that retracts if the driver itself stops;
 - a force sensor whose frozen output is detectable by a timestamp or a

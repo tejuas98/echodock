@@ -1,0 +1,36 @@
+[37.913] safety_sup: 1 kHz timer started, pid 503828, disarmed
+[37.914] safety_sup: tick thread running at priority 55
+[42.009] safety_sup: armed by operator
+[54.395] safety_sup: disarmed by operator
+[55.396] safety_sup: reset: disarmed, fault latch cleared
+[56.397] safety_sup: armed by operator
+[61.540] safety_sup: disarmed by operator
+[62.541] safety_sup: reset: disarmed, fault latch cleared
+[63.542] safety_sup: armed by operator
+[68.543] safety_sup: disarmed by operator
+[69.544] safety_sup: reset: disarmed, fault latch cleared
+[70.545] safety_sup: armed by operator
+[73.551] safety_sup: TRIP stale-sensor at 73551009008 ns
+[75.580] safety_sup: disarmed by operator
+[76.581] safety_sup: reset: disarmed, fault latch cleared
+[77.582] safety_sup: armed by operator
+[79.583] safety_sup: disarmed by operator
+[80.584] safety_sup: reset: disarmed, fault latch cleared
+[81.585] safety_sup: armed by operator
+[84.589] safety_sup: TRIP overforce at 84589008880 ns
+[86.587] safety_sup: disarmed by operator
+[87.588] safety_sup: reset: disarmed, fault latch cleared
+[88.589] safety_sup: armed by operator
+[90.590] safety_sup: disarmed by operator
+[91.591] safety_sup: reset: disarmed, fault latch cleared
+[92.592] safety_sup: armed by operator
+[95.600] safety_sup: TRIP controller-lost at 95600008912 ns
+[97.600] safety_sup: disarmed by operator
+[98.603] safety_sup: reset: disarmed, fault latch cleared
+[99.604] safety_sup: armed by operator
+[101.605] safety_sup: disarmed by operator
+[102.606] safety_sup: reset: disarmed, fault latch cleared
+[103.607] safety_sup: armed by operator
+[108.611] safety_sup: disarmed by operator
+[109.612] safety_sup: reset: disarmed, fault latch cleared
+[110.613] safety_sup: armed by operator

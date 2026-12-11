@@ -1,0 +1,27 @@
+[36.891] probe_drv: 1 kHz timer started, pid 389122
+[36.892] probe_drv: tick thread running at priority 60
+[36.893] probe_drv: resource manager attached at /dev/echodock/probe
+[54.395] probe_drv: operator disarm: safe state
+[55.396] probe_drv: operator reset: driver latch cleared
+[61.540] probe_drv: operator disarm: safe state
+[62.541] probe_drv: operator reset: driver latch cleared
+[68.543] probe_drv: operator disarm: safe state
+[69.544] probe_drv: operator reset: driver latch cleared
+[73.552] probe_drv: SAFE STATE latched: stale-sensor
+[75.580] probe_drv: operator disarm: safe state
+[76.581] probe_drv: operator reset: driver latch cleared
+[79.583] probe_drv: operator disarm: safe state
+[80.584] probe_drv: operator reset: driver latch cleared
+[84.590] probe_drv: SAFE STATE latched: overforce
+[86.587] probe_drv: operator disarm: safe state
+[87.588] probe_drv: operator reset: driver latch cleared
+[90.590] probe_drv: operator disarm: safe state
+[91.591] probe_drv: operator reset: driver latch cleared
+[95.601] probe_drv: SAFE STATE latched: controller-lost
+[97.600] probe_drv: operator disarm: safe state
+[98.603] probe_drv: operator reset: driver latch cleared
+[101.605] probe_drv: operator disarm: safe state
+[102.606] probe_drv: operator reset: driver latch cleared
+[106.619] probe_drv: SAFE STATE latched: watchdog
+[108.611] probe_drv: operator disarm: safe state
+[109.612] probe_drv: operator reset: driver latch cleared

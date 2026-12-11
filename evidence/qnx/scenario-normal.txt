@@ -1,0 +1,9 @@
+### [54.394] scenario normal: arm and hold 6 N for 5 s
+EchoDock status
+  probe       force 6.014 N  z 6.424 mm  x 11.704 mm  coupling 1.00
+  safety      OK       fault=none         permit=1
+  scan        target 25.80 mm  image q 0.95  ml 0.99  truth q 1.00  LOCKED
+  ticks       driver 24505  ctrl 22467  safety 23483  planner 108
+  jitter max  driver 53.3 us  ctrl 1356.2 us  safety 1223.8 us
+  overruns    driver 0  ctrl 1  safety 1
+  safe state  retracts 0  watchdog 0  cmd-watchdog 1

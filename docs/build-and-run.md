@@ -187,21 +187,22 @@ host key is pre-generated, so SSH does not warn about a changed host key.
 
 ### Serial console
 
-The target prints boot messages to the terminal. After startup, look for:
+The target prints boot messages to the terminal. On the free QNX Everywhere
+image, the expected startup is:
 
 ```text
-EchoDock: APS partitions 40/20/25/15 created
+EchoDock: APS unavailable, using FIFO priorities
 EchoDock: armed
 EchoDock startup complete
 ```
 
-If APS is not available:
+If the optional `aps` utility is installed, the first line becomes:
 
 ```text
-EchoDock: APS unavailable, using FIFO priorities
+EchoDock: APS partitions 40/20/25/15 created
 ```
 
-The demo still runs; only the CPU budgeting differs.
+The demo runs on both paths; only the CPU budgeting differs.
 
 ## 6. Operate and capture evidence
 
@@ -221,10 +222,12 @@ scripts/qnx-evidence.sh
 Evidence is written to `evidence/qnx/`:
 
 ```text
-uname.txt  pidin.txt  pidin-threads.txt  aps.txt
+README.txt  uname.txt  pidin.txt  pidin-threads.txt  aps.txt
 status-initial.txt  scenario-normal.txt  scenario-all.txt
 status-final.txt  telemetry.csv  startup.log  *.err  sloginfo.txt
 ```
+
+A captured snapshot is checked in; rerunning the script overwrites it.
 
 ## 7. Startup and service management
 
@@ -234,7 +237,8 @@ status-final.txt  telemetry.csv  startup.log  *.err  sloginfo.txt
 end of boot. The script:
 
 1. removes a stale shared-memory object and kills old processes;
-2. creates APS partitions (or falls back to FIFO);
+2. starts the five processes at fixed FIFO priorities (and creates optional
+   APS partitions if `aps` is installed);
 3. starts driver, supervisor, controller, planner and telemetry;
 4. waits for `/dev/echodock/probe`;
 5. arms the cell unless `/data/echodock/DISARM` exists;

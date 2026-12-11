@@ -1,0 +1,27 @@
+[39.944] scan_planner: 5 Hz planner running, pid 528408
+[43.978] scan_planner: LOCKED at x=9.44 mm, image q=0.95, ml=0.99, offset=2.00
+[55.546] scan_planner: reset: search restarted
+[55.778] scan_planner: LOCKED at x=10.96 mm, image q=1.00, ml=0.88, offset=0.00
+[57.178] scan_planner: unlocked at x=-7.29 mm, image q=0.00, ml=0.00, offset=0.00
+[61.378] scan_planner: LOCKED at x=10.87 mm, image q=0.95, ml=0.99, offset=0.00
+[62.546] scan_planner: reset: search restarted
+[63.578] scan_planner: LOCKED at x=14.03 mm, image q=0.99, ml=0.91, offset=-2.00
+[64.578] scan_planner: unlocked at x=-10.58 mm, image q=0.00, ml=0.00, offset=0.00
+[69.546] scan_planner: reset: search restarted
+[72.778] scan_planner: LOCKED at x=9.83 mm, image q=0.95, ml=0.98, offset=2.00
+[76.746] scan_planner: reset: search restarted
+[77.978] scan_planner: LOCKED at x=9.27 mm, image q=1.00, ml=0.90, offset=1.00
+[78.778] scan_planner: unlocked at x=-10.73 mm, image q=0.00, ml=0.00, offset=0.00
+[80.746] scan_planner: reset: search restarted
+[84.779] scan_planner: LOCKED at x=8.36 mm, image q=0.99, ml=0.90, offset=2.00
+[87.746] scan_planner: reset: search restarted
+[91.746] scan_planner: reset: search restarted
+[94.978] scan_planner: LOCKED at x=8.49 mm, image q=0.95, ml=0.98, offset=2.00
+[98.746] scan_planner: reset: search restarted
+[99.778] scan_planner: LOCKED at x=13.52 mm, image q=1.00, ml=0.90, offset=-2.00
+[100.578] scan_planner: unlocked at x=-6.48 mm, image q=0.00, ml=0.00, offset=0.00
+[102.746] scan_planner: reset: search restarted
+[106.778] scan_planner: LOCKED at x=8.94 mm, image q=0.99, ml=0.88, offset=2.00
+[109.746] scan_planner: reset: search restarted
+[110.178] scan_planner: LOCKED at x=8.94 mm, image q=0.99, ml=0.87, offset=2.00
+[111.378] scan_planner: unlocked at x=-8.89 mm, image q=0.00, ml=0.00, offset=0.00

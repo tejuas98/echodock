@@ -1,205 +1,114 @@
-# EchoDock demo storyboard
+# EchoDock demo video
 
-Target length: **2:40**, hard limit **3:00**. Public on YouTube. The video must
-show the project running on QNX 8.0; the host simulator is a supplement, not a
-substitute.
+The submission video is a **1:43 live screen recording** of a QNX 8.0
+`aarch64le` target booting and running in QEMU. The target output is not a
+mock-up or a replayed transcript: the recording captures the QEMU console and
+the SSH session while `scripts/demo-video.sh` drives the real processes.
 
-## Before recording
+**Video:** **[YouTube link — pending upload]**
+**Mirror:** [docs/EchoDock-demo.mp4](EchoDock-demo.mp4)
 
-1. Build and boot the target:
+- Length: 1:43 (103 s), under the 3:00 limit
+- Format: 1280x720, 30 fps, H.264, mono AAC
+- Thumbnail: [docs/thumbnail.png](thumbnail.png)
+- Captions: none burned in; the narration is the script in
+  [`scripts/make-narration.sh`](../scripts/make-narration.sh)
 
-   ```sh
-   source ~/qnx800/qnxsdp-env.sh
-   make qnx
-   scripts/build-qnx-image.sh
-   scripts/run-qnx-qemu.sh aarch64le "$HOME/qnx/echodock-vm"
-   ```
+## What the video shows
 
-2. Wait for `EchoDock startup complete` on the serial console.
-3. SSH in from a second terminal:
+| Time | Section | On screen |
+|---:|---|---|
+| 0:00 | Intro and boot | QNX 8.0 boots in QEMU; `Startup complete`; `QNX echodock 8.0.0 ... aarch64le` |
+| 0:14 | Target identity | `uname -a`; `pidin` shows the five processes and their FIFO thread priorities |
+| 0:26 | Normal operation | 6 N contact, vessel `LOCKED` near 11 mm, driver jitter ~87 us, driver overruns 0 |
+| 0:34 | Controller frozen | `SIGSTOP force_ctrl`; command watchdog retracts; `fault=controller-lost`, `permit=0` |
+| 0:46 | Supervisor frozen | `SIGSTOP safety_sup`; permit heartbeat stops; driver latches `fault=watchdog` |
+| 0:58 | Stale sensor | Sample timestamp frozen; permit removed; probe retracts |
+| 1:07 | Over-force | +6 N injected bias; over-force trip in ~3 ms; probe retracts |
+| 1:15 | Recovery and host tests | Explicit reset/re-arm; `make test`: 2,556 assertions and `test_ipc: PASS` |
+| 1:31 | Close | Repository URL, QNX 8.0 / aarch64le / QEMU, MIT, research-prototype notice |
 
-   ```sh
-   ssh -i ~/qnx/echodock-vm/echodock_qnx_key -p 2222 \
-       -o StrictHostKeyChecking=no root@127.0.0.1
-   ```
+The four fault sections each end with an explicit reset and re-arm issued by
+the `echodockctl` scenario harness. The system itself never self-clears: the
+driver latch stays set until that reset, and a restarted supervisor comes up
+disarmed. This is why the narration says **only an explicit reset re-arms it**.
 
-4. Set a large, readable terminal font (18-20 pt). Use a dark background and
-   the same window layout for every shot.
-5. Pre-run `echodockctl scenario all` once so the first live run is not slowed
-   by page faults or image writes.
-6. Close CPU-heavy apps. QEMU TCG is sensitive to host load; recording software
-   can add jitter.
+## Honest notes for judges
 
-## Shot list
+- **The 2 s SIGSTOP is deliberate.** The controller and supervisor are frozen
+  for two seconds to prove the driver watchdog acts without their cooperation.
+  The cumulative `jitter max` and `overruns` lines therefore include that
+  two-second pause. The driver itself logs **0 overruns**; the status line
+  shows `overruns driver 0` even after all four scenarios.
+- **These are QEMU TCG numbers, not hardware numbers.** The target runs
+  `-machine virt,gic-version=2` with `-icount shift=auto,align=off,sleep=off`
+  and `-smp 1`. Host-simulator numbers are labelled separately in the README
+  and [evidence guide](evidence.md).
+- **The plant and ultrasound front end are simulated.** The QNX resource
+  manager, POSIX timers, pulses, seqlocks, process-shared PI mutex, FIFO
+  scheduling and independent safety process are real. A physical build
+  replaces `eg_plant_step()` and `eg_image_render()` behind the same
+  interfaces.
+- **No QNX binaries or license files are redistributed.** The image is built
+  locally from the QNX SDP 8.0 / QNX Everywhere SDK.
 
-### 0:00-0:12 — Hook
+## Recording setup
 
-**Visual:** close-up of the terminal or a title card over the boot console.
+The recording was made on macOS with the Terminal in the foreground:
 
-**VO:** "Ultrasound is operator-dependent. Pressure, tremor and fatigue change
-the image, and a long scan is tiring. EchoDock is a robotic probe holder that
-holds the probe at six newtons, finds the vessel, and — most importantly —
-cannot outrun its own safety supervisor."
+- QNX SDP 8.0, `aarch64le`, QEMU `virt`, SSH forwarded to `127.0.0.1:2222`.
+- Terminal "Pro" profile, opaque background, font 18, 1280x720 capture area.
+- `scripts/demo-video.sh` boots a fresh image, waits for SSH, runs the
+  scenarios, writes section epochs to `evidence/demo-marks.txt`, and shuts the
+  VM down.
+- `scripts/make-narration.sh` regenerates the voice tracks with macOS `say`
+  (voice `Samantha`, 172 wpm).
+- `tools/mux_demo_video.py` trims the lead-in, aligns each track to its section
+  mark, and writes the final MP4.
+- `tools/make_thumbnail.py` generates the YouTube thumbnail.
+- `tools/render_demo_video.py` is a reproducible synthetic fallback; it is not
+  the submitted video.
 
-**On screen:** `EchoDock — QNX 8.0 — Robotics & Medical`.
-
-### 0:12-0:32 — Architecture
-
-**Visual:** animated or static diagram from `docs/architecture.md`.
-
-**VO:** "Five QNX processes share one contract. The driver samples at one
-kilohertz. The force controller is a bounded PI loop. The safety supervisor is
-a separate process with its own timer and its own copy of the state. The
-planner runs at five hertz and can only propose a lateral target. A trained
-model can veto a detection, but it can never move the probe. The driver moves
-only while a fresh permit and a fresh command are both present."
-
-**On screen:** label the 1 kHz path and the 5 Hz path.
-
-### 0:32-1:05 — Normal operation
-
-**Visual:** SSH terminal. Run:
-
-```sh
-/system/echodock/bin/echodockctl status
-/system/echodock/bin/telemetry --pretty --interval-ms 200
-```
-
-**VO:** "The target booted under QEMU with APS partitions at forty, twenty,
-twenty-five and fifteen percent. The cell is armed. Force is holding at six
-newtons; the planner has locked the vessel at about eleven millimetres. This
-is the same core code that passed twenty-five hundred host assertions."
-
-**On screen:** highlight `force 6.0 N`, `LOCKED`, and the jitter line.
-
-### 1:05-1:35 — Controller dies
-
-**Visual:** run the scenario:
+To rebuild the target and re-record:
 
 ```sh
-/system/echodock/bin/echodockctl scenario ctrl-hang
+source ~/qnx800/qnxsdp-env.sh
+make qnx
+scripts/build-qnx-image.sh
+./scripts/demo-video.sh
 ```
 
-Then show the status and the log tail:
+See [build-and-run.md](build-and-run.md) for the full prerequisites and QEMU
+configuration.
 
-```sh
-tail -n 8 /data/echodock/log/probe_drv.err
+## YouTube upload metadata
+
+**Title**
+
+```text
+EchoDock — QNX 8.0 Robotic Ultrasound Probe Holder (Live Demo)
 ```
 
-**VO:** "Now I freeze the real controller with SIGSTOP. Its memory is still
-readable, but its heartbeat stops. The driver's command watchdog retracts the
-probe in six milliseconds. The supervisor independently reports
-controller-lost. Nothing re-arms automatically."
+**Description**
 
-**On screen:** `RETRACT`, `controller-lost`, `retracts 1`, `watchdog 1`.
+```text
+EchoDock is a real-time robotic ultrasound probe holder built for the QNX Global Hackathon 2026 (Robotics & Medical). It holds a probe at 6 N, searches for a vessel, and puts safety in a separate process that the controller cannot outrun.
 
-### 1:35-2:05 — Supervisor dies
+This is a live QNX 8.0 aarch64le target running in QEMU. The demo boots the image, shows the five processes and their FIFO priorities, holds 6 N with the vessel locked, then freezes the controller, freezes the safety supervisor, stales the sensor and injects an over-force. Each fault latches the safe state and retracts the probe; only an explicit reset re-arms it. The same C11 core passes 2,556 host assertions and a seqlock stress test.
 
-**Visual:** after the scenario resets and re-arms, freeze the supervisor:
+Chapters:
+0:00 Intro and QNX 8.0 boot
+0:14 Target identity and scheduling
+0:26 Normal operation
+0:34 Fault injection: controller, supervisor, sensor, over-force
+1:15 Recovery and host tests
+1:31 Close
 
-```sh
-/system/echodock/bin/echodockctl scenario safety-hang
-tail -n 8 /data/echodock/log/safety_sup.err
+Source, build steps and evidence: https://github.com/tejuas98/echodock
+QNX 8.0 · aarch64le · QEMU · MIT license
+
+Research prototype only. Not a medical device, not clinically validated, and not for diagnostic use.
 ```
 
-**VO:** "The harder case: freeze the safety supervisor itself. Its permit
-heartbeat stops. The driver does not wait for the supervisor to cooperate — it
-detects the missing heartbeat in ten milliseconds and latches the safe state.
-A restarted supervisor comes up disarmed."
-
-**On screen:** `fault watchdog`, `permit 0`, `RETRACT`.
-
-### 2:05-2:25 — Evidence and QNX features
-
-**Visual:** run:
-
-```sh
-aps show
-pidin -F '%a %b %N %p'
-/system/echodock/bin/echodockctl status
-```
-
-**VO:** "APS budgets, FIFO priorities, a resource manager at
-`/dev/echodock/probe`, lock-free seqlocks on the fast path, and a
-priority-inheritance mutex for the slow planner. HAM and SLM configurations are
-included; fault injection and telemetry make every claim reproducible."
-
-**On screen:** partition table and process priorities.
-
-### 2:25-2:40 — Close
-
-**Visual:** the host test summary and the repo URL.
-
-```sh
-make test
-```
-
-**VO:** "EchoDock: a real-time robotic ultrasound holder where safety is a
-separate process, not a promise. Code, build scripts and evidence are in the
-public repo. Thanks for watching."
-
-**On screen:** repository URL, MIT license, "Research prototype — not a medical
-device."
-
-## Narration draft (readable in ~150 seconds)
-
-> Ultrasound is operator-dependent. Pressure, tremor and fatigue change the
-> image, and a long scan is tiring. EchoDock is a robotic probe holder that
-> holds the probe at six newtons, searches for a vessel, and cannot outrun its
-> own safety supervisor.
->
-> Five QNX processes share one contract. The driver samples at one kilohertz.
-> The force controller is a bounded PI loop. The safety supervisor is a
-> separate process with its own timer and its own copy of the state. The
-> planner runs at five hertz and can only propose a lateral target. A trained
-> vessel model can veto a detection, but it can never move the probe. The
-> driver moves only while a fresh permit and a fresh command are both present.
->
-> The target booted under QEMU with APS partitions at forty, twenty,
-> twenty-five and fifteen percent. The cell is armed. Force is holding at six
-> newtons; the planner has locked the vessel at about eleven millimetres. This
-> is the same core code that passed twenty-five hundred host assertions.
->
-> Now I freeze the real controller with SIGSTOP. Its memory is still readable,
-> but its heartbeat stops. The driver's command watchdog retracts the probe in
-> six milliseconds. The supervisor independently reports controller-lost.
-> Nothing re-arms automatically.
->
-> The harder case: freeze the safety supervisor itself. Its permit heartbeat
-> stops. The driver does not wait for the supervisor to cooperate — it detects
-> the missing heartbeat in ten milliseconds and latches the safe state. A
-> restarted supervisor comes up disarmed.
->
-> APS budgets, FIFO priorities, a resource manager at /dev/echodock/probe,
-> lock-free seqlocks on the fast path, and a priority-inheritance mutex for the
-> slow planner. HAM and SLM configurations are included; fault injection and
-> telemetry make every claim reproducible.
->
-> EchoDock: a real-time robotic ultrasound holder where safety is a separate
-> process, not a promise. Code, build scripts and evidence are in the public
-> repo. Thanks for watching.
-
-## Recording checklist
-
-- [ ] Public YouTube upload, title and description include "QNX 8.0".
-- [ ] Length is under 3:00 (the storyboard is 2:40).
-- [ ] The QNX serial console and SSH prompt are visible.
-- [ ] `uname -a` shows QNX 8.0.
-- [ ] At least one live fault scenario is shown, not just a slide.
-- [ ] The repo URL is on screen and in the description.
-- [ ] No music or third-party footage that would trigger a copyright claim.
-- [ ] Captions or on-screen text for the key numbers.
-- [ ] The phrase "research prototype, not a medical device" appears.
-
-## Fallback if the target misbehaves on camera
-
-Do not fake the target. If QEMU is unstable:
-
-1. lower host load and re-record;
-2. increase QEMU RAM to 2G and use `-smp 2`;
-3. show the host simulator as a supplement, clearly labelled;
-4. show the real QNX target in a separate, shorter clip, even if it is only
-   boot + status + one fault.
-
-The submission rules require the project running; a host-only video risks
-rejection.
+**Settings:** Public, not made for kids, Science & Technology, English.
+**Tags:** `QNX, QNX 8.0, robotic ultrasound, medical robotics, real-time, embedded safety, QEMU, hackathon`

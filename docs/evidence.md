@@ -67,10 +67,13 @@ With the QEMU target running and SSH forwarded:
 scripts/qnx-evidence.sh
 ```
 
-Output goes to `evidence/qnx/` (git-ignored):
+Output goes to `evidence/qnx/`. A captured snapshot from the QNX 8.0
+`aarch64le` target is checked in at [../evidence/qnx/](../evidence/qnx/); run
+the script again to regenerate it on your own image.
 
 | File | Contents |
 |---|---|
+| `README.txt` | Capture date, target and counter caveat |
 | `uname.txt` | QNX version and target |
 | `pidin.txt` | Process table |
 | `pidin-threads.txt` | Threads, priorities, states |
@@ -85,6 +88,11 @@ Output goes to `evidence/qnx/` (git-ignored):
 
 The target numbers should be quoted only from these files, with the QEMU
 configuration and host load noted. Emulator timing is not hardware timing.
+
+The `ctrl-hang` and `safety-hang` scenarios freeze the real process with
+`SIGSTOP` for two seconds. Cumulative `ctrl` / `safety` jitter and overrun
+counters include that deliberate pause; `overruns driver` stays at 0. This is
+also called out in `evidence/qnx/README.txt` and the demo narration.
 
 ## What "detect" and "release" mean
 

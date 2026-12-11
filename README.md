@@ -32,8 +32,9 @@ EchoDock is a complete, runnable QNX target that demonstrates:
 - **QNX-native IPC**: a resource manager at `/dev/echodock/probe`, lock-free
   seqlocks on the high-rate path, a process-shared priority-inheritance mutex
   for the slow planner, pulses and 1 kHz POSIX timers.
-- **Adaptive Partitioning, HAM and SLM** integration, plus fault injection and
-  deterministic scenarios that make the safety claims testable.
+- **Fixed FIFO priorities, optional APS detection, HAM and SLM configs**, plus
+  fault injection and deterministic scenarios that make the safety claims
+  testable.
 - **A synthetic ultrasound phantom and B-mode renderer** so the vessel-search
   planner closes the loop using image pixels only.
 - **A trained vessel-confidence model** (8-feature logistic regression, 96.9%
@@ -42,16 +43,21 @@ EchoDock is a complete, runnable QNX target that demonstrates:
 
 ## Demo
 
-The public demo is under three minutes and shows the host simulator and the QNX
-8.0 target in QEMU:
+The public demo is a **1:43 live recording** of the QNX 8.0 target booting and
+running in QEMU, followed by the same C11 core passing the host test suite:
 
 - normal 6 N contact and vessel lock;
-- controller killed (`SIGKILL`) -> retract in 6 ms;
-- supervisor frozen (`SIGSTOP`) -> retract in 10 ms;
-- stale sensor and over-force faults -> retract;
-- live QNX status, APS partitions, telemetry CSV and recovery.
+- controller frozen (`SIGSTOP`) -> command watchdog retract in about 10 ms;
+- supervisor frozen (`SIGSTOP`) -> driver watchdog retract in about 10 ms;
+- stale sensor and over-force faults -> retract and latch;
+- explicit reset/re-arm, live QNX status, FIFO priorities and 2,556 host
+  assertions.
 
-Video: **[YouTube link — added before submission]**
+Video: **[YouTube link — pending upload]** (local mirror:
+[docs/EchoDock-demo.mp4](docs/EchoDock-demo.mp4))
+
+See [docs/demo.md](docs/demo.md) for the shot list, timestamps, recording
+notes and upload metadata.
 
 ## Architecture
 
@@ -203,9 +209,11 @@ ssh -i ~/qnx/echodock-vm/echodock_qnx_key -p 2222 \
     -o StrictHostKeyChecking=no root@127.0.0.1
 ```
 
-The target startup script creates four APS partitions (40/20/25/15), starts
-the processes at FIFO priorities, waits for `/dev/echodock/probe`, and arms the
-cell. If APS is unavailable it falls back to fixed FIFO priorities.
+The target startup script starts the five processes at fixed FIFO priorities,
+waits for `/dev/echodock/probe`, and arms the cell. If the optional `aps`
+utility is present it also creates four APS partitions (40/20/25/15); the free
+QNX Everywhere image does not ship it, so the normal path is fixed-priority
+scheduling.
 
 ### Operate
 
@@ -234,8 +242,8 @@ With the VM running:
 scripts/qnx-evidence.sh
 ```
 
-This writes `uname`, `pidin`, `aps show`, status before/after, every scenario,
-the telemetry CSV and the logs to `evidence/qnx/`.
+This writes `uname`, `pidin`, the APS probe, status before/after, every
+scenario, the telemetry CSV and the logs to `evidence/qnx/`.
 
 ## Repository map
 

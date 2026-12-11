@@ -34,13 +34,15 @@ force, searches laterally for a vessel, and locks onto it. The force loop runs
 at 1 kHz. A separate safety supervisor, with its own timer and its own copy of
 the sensor state, decides whether motion is permitted. If the controller
 crashes or freezes, the probe retracts. If the supervisor itself freezes, the
-driver's permit watchdog retracts without any cooperation from it.
+driver's permit watchdog retracts without any cooperation from it. A fault
+latches the safe state; only an explicit operator reset re-arms the cell.
 
 The QNX target includes:
 
 - a resource manager at `/dev/echodock/probe`;
 - five processes at different rates and FIFO priorities;
-- Adaptive Partitioning budgets (40/20/25/15);
+- fixed FIFO priorities per process, with an optional APS path probed at
+  startup;
 - lock-free seqlocks on the 1 kHz path;
 - a process-shared priority-inheritance mutex for the slow planner;
 - fault injection and a scenario runner (`echodockctl`);
@@ -89,23 +91,25 @@ would use.
    through `--extra-dirs`, install the SSH helper, and document the trap.
 4. **Honest numbers.** Host-simulator latency is not QNX target latency. We
    label them separately and capture target evidence with `uname`, `pidin`,
-   `aps show`, status and logs instead of mixing the two.
+   the APS probe, status and logs instead of mixing the two.
 
 ## Accomplishments
 
 - 1 kHz closed-loop force control with mean 6.02 N and 0.67 N RMS error in the
   host simulator.
-- Controller killed: retract decision in 6 ms; probe clear in 80 ms.
-- Supervisor frozen: retract decision in 10 ms; probe clear in 81 ms.
-- Stale sensor: retract decision in 6 ms.
-- +6 N force bias: over-force trip in 82 ms, probe clear in 102 ms.
+- Host simulator: controller killed, retract decision in 6 ms, probe clear in
+  80 ms; supervisor frozen, 10 ms and 81 ms; stale sensor, 6 ms; +6 N bias,
+  82 ms trip.
+- QNX 8.0 target under QEMU: five FIFO priorities, zero driver overruns,
+  controller-lost and watchdog retracts in about 10 ms, and clean recovery
+  after an explicit reset and re-arm.
 - Vessel search locks at x = 10.96 mm with image quality 1.00.
 - Learned vessel model: 96.9% validation accuracy, 0.88 precision, 0.95 recall
   on 3,878 held-out synthetic patches; it only ever vetoes a detection.
 - 2556 host assertions pass; the seqlock stress test passes with tens of
   millions of concurrent reads and writes.
-- A complete QNX 8.0 QEMU image build, boot, startup, APS, HAM/SLM and
-  evidence path.
+- A complete QNX 8.0 QEMU image build, boot, startup, FIFO scheduling,
+  optional APS probe, HAM/SLM configs and evidence path.
 
 ## What we learned
 
@@ -115,8 +119,8 @@ would use.
 - Lock-free code is only worth it when the writer must never wait. The slow
   path is better with a PI mutex.
 - Emulator timing is not hardware timing. Label evidence accordingly.
-- QNX's resource manager, pulses and APS map naturally onto a medical device
-  with a fast loop and a slow planner.
+- QNX's resource manager, pulses and fixed-priority scheduling map naturally
+  onto a medical device with a fast loop and a slow planner.
 
 ## What's next
 
@@ -132,13 +136,14 @@ would use.
 ## Built with
 
 QNX 8.0, QNX Everywhere, QEMU, C11, POSIX threads, POSIX timers, QNX resource
-managers, QNX pulses, Adaptive Partitioning, HAM, SLM, OpenSSH, Make, Git,
+managers, QNX pulses, FIFO scheduling, optional APS, HAM/SLM configs,
+OpenSSH, Make, Git,
 Python (offline model training only), macOS/Linux host simulator.
 
 ## Links
 
 - Repository: **https://github.com/tejuas98/echodock**
-- Demo video: **[public YouTube URL]**
+- Demo video: **[YouTube link — pending upload]** (1:43, live QNX 8.0 target)
 - License: MIT
 - QNX version and target: **QNX SDP 8.0, aarch64le in QEMU** (x86_64 also
   supported)
@@ -148,7 +153,11 @@ Python (offline model training only), macOS/Linux host simulator.
 - This is a research prototype, not a medical device and not clinically
   validated.
 - Host-simulator numbers and QNX-target numbers are labelled separately.
-- The demo shows the QNX target booting in QEMU, the live status, and at least
-  one real fault scenario.
-- All source, build scripts, snippets and evidence instructions are in the
-  repository; no QNX binaries or license files are redistributed.
+- The demo is a 1:43 live recording of the QNX target booting in QEMU, the
+  live status, and four real fault scenarios.
+- The 2 s SIGSTOP is deliberate. Cumulative jitter/overrun counters include
+  that pause; the driver itself logs 0 overruns.
+- Every scenario ends with an explicit reset and re-arm by the scenario
+  harness. The system never self-clears a fault.
+- All source, build scripts, snippets and a captured target-evidence snapshot
+  are in the repository; no QNX binaries or license files are redistributed.

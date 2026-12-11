@@ -1,0 +1,9 @@
+EchoDock startup Fri Dec 11 03:06:11 UTC 2026
+EchoDock: APS unavailable, using FIFO priorities
+started probe_drv
+started safety_sup
+started force_ctrl
+started scan_planner
+started telemetry
+EchoDock: armed
+EchoDock startup complete

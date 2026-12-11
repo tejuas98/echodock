@@ -1,0 +1,8 @@
+probe_drv            1  10f
+probe_drv            2  60f
+safety_sup           1  45f
+safety_sup           2  55f
+force_ctrl           1  40f
+force_ctrl           2  50f
+scan_planner         1  20f
+telemetry            1  10f

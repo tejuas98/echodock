@@ -30,7 +30,9 @@ when the controller or planner is late. The supervisor is next: it must observe
 the driver's samples and make a decision every millisecond. The planner and
 telemetry are deliberately below the control processes.
 
-On the target, `qnx/startup.sh` creates four APS partitions:
+On the target, `qnx/startup.sh` starts the five processes with fixed FIFO
+priorities. If the optional `aps` utility is present, it also creates four APS
+partitions:
 
 | Partition | Budget | Members |
 |---|---:|---|
@@ -40,8 +42,11 @@ On the target, `qnx/startup.sh` creates four APS partitions:
 | `echodock_bg` | 15% | `scan_planner`, `telemetry` |
 
 APS sets the CPU budget; FIFO priorities still order threads inside a
-partition. If `aps create` fails, the script starts the same binaries with
-fixed FIFO priorities only.
+partition. The free QNX Everywhere QEMU image does not include the `aps`
+utility, so the recorded target path is fixed-priority scheduling: the script
+probes for `aps`, logs `APS unavailable, using FIFO priorities`, and starts the
+same binaries with the priorities above. On a licensed image with APS, the same
+script creates the partitions and attaches each process with `on -X aps=...`.
 
 ## 3. Shared-memory contract
 
