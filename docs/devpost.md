@@ -219,6 +219,10 @@ Python (offline model training only), macOS/Linux host simulator.
 
 ## For judges
 
+Two-minute reading path: [`docs/judges.md`](judges.md). It separates what is
+real from what is simulated, lists the QNX evidence, and states the known
+limitations.
+
 | Criterion | Where to look |
 |---|---|
 | **Technological implementation** | Five QNX processes, a resource manager at `/dev/echodock/probe`, seqlocks on the 1 kHz path, a process-shared PI mutex, 1 kHz POSIX timers, 2,556 host assertions, checked-in target evidence |

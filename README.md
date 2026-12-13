@@ -17,6 +17,7 @@ allowed. If the controller crashes, freezes or starts lying, the probe retracts.
 
 **[Watch the 1:43 live demo →](docs/EchoDock-demo.mp4)** ·
 [Project page](https://tejuas98.github.io/echodock/) ·
+[Judge's guide](docs/judges.md) ·
 [Target evidence](evidence/qnx/) ·
 [Architecture](docs/architecture.md)
 
@@ -113,6 +114,24 @@ notes and upload metadata.
 | `echodockctl` | 15 | on demand | Operator CLI, fault injection, scenario runner |
 
 The default QNX image also contains `ham_guard` (optional HAM demo).
+
+### QNX evidence map
+
+| QNX 8.0 mechanism | Where |
+|---|---|
+| Resource manager and `devctl` at `/dev/echodock/probe` | `src/qnx/probe_drv.c` |
+| 1 kHz POSIX timers, FIFO workers | `src/qnx/force_ctrl.c`, `src/qnx/safety_sup.c` |
+| Lock-free seqlocks on the 1 kHz path | `include/eg_ipc.h` |
+| Process-shared priority-inheritance mutex | `src/qnx/scan_planner.c` |
+| HAM guard and SLM configuration | `src/qnx/ham_guard.c`, `qnx/slm-echodock.xml` |
+| APS probe and FIFO fallback | `qnx/startup.sh` |
+| QNX image build and snippets | `scripts/build-qnx-image.sh`, `qnx/image/` |
+| Captured target evidence | `evidence/qnx/` |
+
+The target snapshot in `evidence/qnx/` includes `uname`, `pidin`, the APS
+probe, status before and after, every scenario, the telemetry CSV and the
+process logs. Host-simulator numbers and target numbers are labelled
+separately; emulator timing is not hardware timing.
 
 ### The safety argument in one page
 
