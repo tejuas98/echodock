@@ -13,9 +13,9 @@ allowed. If the controller crashes, freezes or starts lying, the probe retracts.
 > Research prototype only. Not a medical device, not clinically validated, and
 > not for diagnostic use.
 
-[![EchoDock status on the QNX 8.0 target](docs/thumbnail.png)](docs/EchoDock-demo.mp4)
+[![EchoDock status on the QNX 8.0 target](docs/thumbnail.png)](https://youtu.be/5rm0HUaq2GY)
 
-**[Watch the 1:43 live demo →](docs/EchoDock-demo.mp4)** ·
+**[Watch the 1:43 live demo on YouTube →](https://youtu.be/5rm0HUaq2GY)** ·
 [Project page](https://tejuas98.github.io/echodock/) ·
 [Judge's guide](docs/judges.md) ·
 [Target evidence](evidence/qnx/) ·
@@ -65,7 +65,7 @@ running in QEMU, followed by the same C11 core passing the host test suite:
 - explicit reset/re-arm, live QNX status, FIFO priorities and 2,556 host
   assertions.
 
-Video: **[YouTube link — pending upload]** (local mirror:
+Video: **[Watch on YouTube](https://youtu.be/5rm0HUaq2GY)** (local mirror:
 [docs/EchoDock-demo.mp4](docs/EchoDock-demo.mp4))
 
 See [docs/demo.md](docs/demo.md) for the shot list, timestamps, recording

@@ -17,8 +17,7 @@ The submission is a **1:43 live recording** of a QNX 8.0 `aarch64le` target
 booting and running in QEMU, followed by the same C11 core passing the host
 test suite.
 
-- Demo: [docs/EchoDock-demo.mp4](EchoDock-demo.mp4) (YouTube link in the
-  submission)
+- Demo: [Watch the 1:43 live demo on YouTube](https://youtu.be/5rm0HUaq2GY)
 - Project page: <https://tejuas98.github.io/echodock/>
 - Repository: <https://github.com/tejuas98/echodock>
 - Target evidence: [../evidence/qnx/](../evidence/qnx/)

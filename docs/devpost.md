@@ -210,7 +210,7 @@ Python (offline model training only), macOS/Linux host simulator.
 
 - Repository: **https://github.com/tejuas98/echodock**
 - Project page: **https://tejuas98.github.io/echodock/**
-- Demo video: **[YouTube link — pending upload]** (1:43, live QNX 8.0 target;
+- Demo video: **https://youtu.be/5rm0HUaq2GY** (1:43, live QNX 8.0 target;
   local mirror in `docs/EchoDock-demo.mp4`)
 - Target evidence: **https://github.com/tejuas98/echodock/tree/main/evidence/qnx**
 - License: MIT

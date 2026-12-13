@@ -10,6 +10,11 @@
 <meta property="og:description" content="QNX 8.0 · 1 kHz force control · independent safety · vessel search. A runnable QEMU target and a 1:43 live demo.">
 <meta property="og:image" content="https://tejuas98.github.io/echodock/thumbnail.png">
 <meta property="og:type" content="website">
+<meta property="og:url" content="https://tejuas98.github.io/echodock/">
+<meta property="og:video" content="https://www.youtube.com/embed/5rm0HUaq2GY">
+<meta property="og:video:type" content="text/html">
+<meta property="og:video:width" content="1280">
+<meta property="og:video:height" content="720">
 <link rel="canonical" href="https://tejuas98.github.io/echodock/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23070b10'/%3E%3Cpath d='M8 16h4l3-7 4 14 3-7h2' fill='none' stroke='%234cc9f0' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <style>
@@ -210,7 +215,7 @@
     border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#0a1119;
     box-shadow:0 30px 80px rgba(0,0,0,.35);
   }
-  .video-card video{width:100%;display:block;background:#000}
+  .video-card video,.video-card iframe{width:100%;display:block;background:#000;border:0;aspect-ratio:16/9}
   .video-meta{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;padding:14px 16px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
   .video-meta .mono{font-size:11px;color:var(--dim)}
 
@@ -430,16 +435,19 @@
         <p>The recording is the live QNX 8.0 target in QEMU, not a mock-up. It ends with the same C11 core passing the host test suite.</p>
       </div>
       <div class="video-card">
-        <video controls preload="metadata" poster="thumbnail.png">
-          <source src="EchoDock-demo.mp4" type="video/mp4">
-          Your browser does not support the video tag. <a href="EchoDock-demo.mp4">Download the MP4</a>.
-        </video>
+        <iframe
+          src="https://www.youtube-nocookie.com/embed/5rm0HUaq2GY?rel=0"
+          title="EchoDock — QNX 8.0 Robotic Ultrasound Probe Holder (Live Demo)"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+          referrerpolicy="strict-origin-when-cross-origin"
+          allowfullscreen></iframe>
         <div class="video-meta">
           <span><b style="color:var(--text)">EchoDock — live QNX 8.0 target</b> · 1280×720 · 30 fps · H.264 · mono AAC</span>
           <span class="mono">1:43 / 103 s · under the 3:00 limit</span>
         </div>
       </div>
       <div class="ev-links">
+        <a href="https://youtu.be/5rm0HUaq2GY">Watch on YouTube</a>
         <a href="EchoDock-demo.mp4">Download MP4</a>
         <a href="thumbnail.png">Thumbnail</a>
         <a href="https://github.com/tejuas98/echodock/blob/main/docs/demo.md">Shot list &amp; timestamps</a>

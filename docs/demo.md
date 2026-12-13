@@ -5,9 +5,9 @@ The submission video is a **1:43 live screen recording** of a QNX 8.0
 mock-up or a replayed transcript: the recording captures the QEMU console and
 the SSH session while `scripts/demo-video.sh` drives the real processes.
 
-**Video:** **[YouTube link — pending upload]**
-**Mirror:** [docs/EchoDock-demo.mp4](EchoDock-demo.mp4)
-**Project page:** https://tejuas98.github.io/echodock/
+**Video:** **[Watch on YouTube](https://youtu.be/5rm0HUaq2GY)**  
+**Mirror:** [docs/EchoDock-demo.mp4](EchoDock-demo.mp4)  
+**Project page:** https://tejuas98.github.io/echodock/  
 **Captions:** [docs/EchoDock-demo.srt](EchoDock-demo.srt)
 
 - Length: 1:43 (103 s), under the 3:00 limit
